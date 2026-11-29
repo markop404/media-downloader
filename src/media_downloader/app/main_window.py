@@ -8,7 +8,7 @@ from ..ui import Ui_MainWindow, Ui_TabButtons
 from .config import Config
 from .tab import Tab
 from .about_dialog import AboutDialog
-from .keyboard_shortcuts_dialog import KeyboardShortcutsDialog
+from .donation_prompt import DonationPrompt
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -52,19 +52,11 @@ class MainWindow(QMainWindow):
         self.ui.setupUi(self)
         
         self.about_dialog = AboutDialog(self)
-        self.keyboard_shortcuts_dialog = KeyboardShortcutsDialog(self)
 
         self.tab_button_layout = QWidget()
         self.tab_buttons = Ui_TabButtons()
         self.tab_buttons.setupUi(self.tab_button_layout)
-        
-        self.main_menu = QMenu()
-        self.main_menu.addAction(self.ui.actionKeyboardShortcuts)
-        self.main_menu.addAction(self.ui.actionAbout)
-        self.tab_buttons.menuButton.setMenu(self.main_menu)
-
         self.ui.tabWidget.setCornerWidget(self.tab_button_layout)
-        self.ui.tabWidget.tabCloseRequested.connect(self.close_tab)
 
         for i in range(1, 10):
             QShortcut(QKeySequence(f"Alt+{i}"), self).activated.connect(lambda i=i: self.switch_tab(i - 1))
@@ -75,9 +67,9 @@ class MainWindow(QMainWindow):
 
 
     def connect_signals_and_slots(self):
-        self.ui.actionAbout.triggered.connect(self.about_dialog.exec)
-        self.ui.actionKeyboardShortcuts.triggered.connect(self.keyboard_shortcuts_dialog.exec)
+        self.tab_buttons.aboutButton.clicked.connect(self.about_dialog.exec)
         self.tab_buttons.newTabButton.clicked.connect(self.create_new_tab)
+        self.ui.tabWidget.tabCloseRequested.connect(self.close_tab)
     
 
     def create_new_tab(self):

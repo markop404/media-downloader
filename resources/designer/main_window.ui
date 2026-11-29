@@ -27,25 +27,6 @@
     </item>
    </layout>
   </widget>
-  <action name="actionAbout">
-   <property name="icon">
-    <iconset theme="QIcon::ThemeIcon::HelpAbout"/>
-   </property>
-   <property name="text">
-    <string>About Media Downloader</string>
-   </property>
-  </action>
-  <action name="actionKeyboardShortcuts">
-   <property name="icon">
-    <iconset theme="QIcon::ThemeIcon::InputKeyboard"/>
-   </property>
-   <property name="text">
-    <string>Keyboard Shortcuts</string>
-   </property>
-   <property name="shortcut">
-    <string>Ctrl+?</string>
-   </property>
-  </action>
  </widget>
  <resources/>
  <connections/>
