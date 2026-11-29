@@ -49,7 +49,7 @@
       <enum>Qt::FocusPolicy::NoFocus</enum>
      </property>
      <property name="toolTip">
-      <string>Help</string>
+      <string>About Media Downloader</string>
      </property>
      <property name="icon">
       <iconset theme="QIcon::ThemeIcon::HelpAbout"/>

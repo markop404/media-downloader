@@ -6,13 +6,13 @@
    <item>
     <widget class="QPlainTextEdit" name="plainTextEdit">
      <property name="toolTip">
-      <string>Each URL should be pasted on it's own line.</string>
+      <string>Paste one URL per line.</string>
      </property>
      <property name="lineWrapMode">
       <enum>QPlainTextEdit::LineWrapMode::NoWrap</enum>
      </property>
      <property name="placeholderText">
-      <string>Paste URLs here...</string>
+      <string>Paste URLs here…</string>
      </property>
     </widget>
    </item>
@@ -59,7 +59,7 @@
         <enum>Qt::FocusPolicy::NoFocus</enum>
        </property>
        <property name="toolTip">
-        <string>Format options&lt;br&gt;(Alt+F)</string>
+        <string>Alt+F</string>
        </property>
        <item>
         <property name="text">
@@ -76,7 +76,7 @@
      <item row="1" column="0">
       <widget class="QLabel" name="qualityLabel">
        <property name="text">
-        <string>&lt;u&gt;Q&lt;/u&gt;uality:</string>
+        <string>Preferred &lt;u&gt;Q&lt;/u&gt;uality:</string>
        </property>
       </widget>
      </item>
@@ -86,7 +86,7 @@
         <enum>Qt::FocusPolicy::NoFocus</enum>
        </property>
        <property name="toolTip">
-        <string>Quality options&lt;br&gt;(Alt+Q)</string>
+        <string>Alt+Q</string>
        </property>
        <property name="sizeAdjustPolicy">
         <enum>QComboBox::SizeAdjustPolicy::AdjustToContents</enum>
@@ -109,7 +109,7 @@
         <enum>Qt::FocusPolicy::NoFocus</enum>
        </property>
        <property name="toolTip">
-        <string>Subtitle options&lt;br&gt;(Alt+S)</string>
+        <string>Alt+S</string>
        </property>
        <property name="sizeAdjustPolicy">
         <enum>QComboBox::SizeAdjustPolicy::AdjustToContents</enum>
@@ -147,7 +147,7 @@
           <string>Change download folder&lt;br&gt;(Alt+C)</string>
          </property>
          <property name="text">
-          <string>&amp;Change...</string>
+          <string>&amp;Change…</string>
          </property>
          <property name="icon">
           <iconset theme="QIcon::ThemeIcon::DocumentSaveAs"/>
@@ -164,10 +164,10 @@
       <enum>Qt::FocusPolicy::NoFocus</enum>
      </property>
      <property name="toolTip">
-      <string>Crop thumbnails / album arts to square shape (useful when downloading music)&lt;br&gt;(Alt+T)</string>
+      <string>Crop thumbnails and album art to square shape (useful when downloading music)&lt;br&gt;(Alt+T)</string>
      </property>
      <property name="text">
-      <string>Crop &amp;thumbnails square</string>
+      <string>Crop &amp;thumbnails to square</string>
      </property>
     </widget>
    </item>
@@ -177,7 +177,7 @@
       <enum>Qt::FocusPolicy::NoFocus</enum>
      </property>
      <property name="toolTip">
-      <string>Embed subtitles directly into audio / video files instead of downloading them to a separate file&lt;br&gt;(Alt+E)</string>
+      <string>Embed subtitles directly into audio/video files instead of downloading them to a separate file&lt;br&gt;(Alt+E)</string>
      </property>
      <property name="text">
       <string>&amp;Embed subtitles</string>
