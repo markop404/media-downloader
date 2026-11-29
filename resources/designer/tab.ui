@@ -4,7 +4,7 @@
  <widget class="QWidget" name="Tab">
   <layout class="QVBoxLayout" name="verticalLayout">
    <item>
-    <widget class="QPlainTextEdit" name="plainTextEdit">
+    <widget class="QPlainTextEdit" name="urlEntry">
      <property name="toolTip">
       <string>Paste one URL per line.</string>
      </property>
@@ -159,6 +159,22 @@
     </layout>
    </item>
    <item alignment="Qt::AlignmentFlag::AlignHCenter">
+    <widget class="QCheckBox" name="includeIdInFilenameCheckBox">
+     <property name="focusPolicy">
+      <enum>Qt::FocusPolicy::NoFocus</enum>
+     </property>
+     <property name="toolTip">
+      <string>Include the media ID in the filename, e.g. &quot;Test [DTi8wZ1a1TA].mp4&quot;.&lt;br&gt;WARNING: Disabling this option may cause files with duplicate titles to be overwritten.&lt;br&gt;(Alt+I)</string>
+     </property>
+     <property name="text">
+      <string>Include media &amp;ID in filename</string>
+     </property>
+     <property name="checked">
+      <bool>true</bool>
+     </property>
+    </widget>
+   </item>
+   <item alignment="Qt::AlignmentFlag::AlignHCenter">
     <widget class="QCheckBox" name="cropThumbnailsCheckBox">
      <property name="focusPolicy">
       <enum>Qt::FocusPolicy::NoFocus</enum>
@@ -210,12 +226,6 @@
        <property name="orientation">
         <enum>Qt::Orientation::Horizontal</enum>
        </property>
-       <property name="sizeHint" stdset="0">
-        <size>
-         <width>40</width>
-         <height>20</height>
-        </size>
-       </property>
       </spacer>
      </item>
      <item>
@@ -261,12 +271,6 @@
        <property name="orientation">
         <enum>Qt::Orientation::Horizontal</enum>
        </property>
-       <property name="sizeHint" stdset="0">
-        <size>
-         <width>40</width>
-         <height>20</height>
-        </size>
-       </property>
       </spacer>
      </item>
     </layout>
@@ -293,12 +297,6 @@
       <spacer name="horizontalSpacer7">
        <property name="orientation">
         <enum>Qt::Orientation::Horizontal</enum>
-       </property>
-       <property name="sizeHint" stdset="0">
-        <size>
-         <width>0</width>
-         <height>0</height>
-        </size>
        </property>
       </spacer>
      </item>
@@ -341,12 +339,6 @@
       <spacer name="horizontalSpacer9">
        <property name="orientation">
         <enum>Qt::Orientation::Horizontal</enum>
-       </property>
-       <property name="sizeHint" stdset="0">
-        <size>
-         <width>0</width>
-         <height>0</height>
-        </size>
        </property>
       </spacer>
      </item>

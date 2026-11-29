@@ -1,13 +1,18 @@
+import os
 from pathlib import Path
 
 from PySide6.QtWidgets import QFileDialog
 from PySide6.QtCore import QStandardPaths
 
 class DirectoryPicker:
-    def __init__(self, parent, on_select=None):
+    def __init__(self, parent, on_select=None, path=None):
         self.parent = parent
         self.on_select = on_select
-        self.update_paths()
+
+        if not path or (path and not os.path.isdir(path)):
+            path = QStandardPaths.writableLocation(QStandardPaths.DownloadLocation)
+
+        self.update_paths(path)
 
 
     def open(self):
@@ -21,10 +26,10 @@ class DirectoryPicker:
         )
 
 
-    def update_paths(self, path=QStandardPaths.writableLocation(QStandardPaths.DownloadLocation)):
+    def update_paths(self, path):
         if path:
+            self.path = path
             path = Path(path)
-            self.path = str(path.resolve())
             
             if path.name:
                 name = path.name

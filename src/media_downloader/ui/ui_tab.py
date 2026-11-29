@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'tabEkOnBv.ui'
+## Form generated from reading UI file 'tabieycyA.ui'
 ##
-## Created by: Qt User Interface Compiler version 6.9.2
+## Created by: Qt User Interface Compiler version 6.12.0
 ##
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
@@ -26,11 +26,11 @@ class Ui_Tab(object):
             Tab.setObjectName(u"Tab")
         self.verticalLayout = QVBoxLayout(Tab)
         self.verticalLayout.setObjectName(u"verticalLayout")
-        self.plainTextEdit = QPlainTextEdit(Tab)
-        self.plainTextEdit.setObjectName(u"plainTextEdit")
-        self.plainTextEdit.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)
+        self.urlEntry = QPlainTextEdit(Tab)
+        self.urlEntry.setObjectName(u"urlEntry")
+        self.urlEntry.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)
 
-        self.verticalLayout.addWidget(self.plainTextEdit)
+        self.verticalLayout.addWidget(self.urlEntry)
 
         self.horizontalSpacer1 = QSpacerItem(0, 20, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Fixed)
 
@@ -132,7 +132,7 @@ class Ui_Tab(object):
 
         self.actionButtonsLayout = QHBoxLayout()
         self.actionButtonsLayout.setObjectName(u"actionButtonsLayout")
-        self.horizontalSpacer4 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+        self.horizontalSpacer4 = QSpacerItem(0, 0, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
 
         self.actionButtonsLayout.addItem(self.horizontalSpacer4)
 
@@ -152,7 +152,7 @@ class Ui_Tab(object):
 
         self.actionButtonsLayout.addWidget(self.downloadButton, 0, Qt.AlignmentFlag.AlignHCenter)
 
-        self.horizontalSpacer5 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+        self.horizontalSpacer5 = QSpacerItem(0, 0, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
 
         self.actionButtonsLayout.addItem(self.horizontalSpacer5)
 

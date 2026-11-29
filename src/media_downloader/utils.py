@@ -47,10 +47,3 @@ def remove_lines(text, urls):
             text = text.replace(url, "")
     
     return text
-
-
-def update_combobox_items(combobox, items={}):
-    combobox.clear()
-    for data, value in items.items():
-        combobox.addItem(value, data)
-    combobox.setCurrentIndex(0)

@@ -1,7 +1,7 @@
 from time import sleep
 
-from PySide6.QtWidgets import QMessageBox, QWidget, QApplication
-from PySide6.QtCore import QCoreApplication, QSize
+from PySide6.QtWidgets import QWidget, QApplication
+from PySide6.QtCore import QCoreApplication, QSize, QLocale
 from PySide6.QtGui import QPixmap, QKeySequence, QShortcut
 
 from .config import Config
@@ -11,11 +11,15 @@ from .. import utils
 from ..downloader import Downloader
 
 class Tab(QWidget):
-    def __init__(self, parent, pretty_tab_number):
+    def __init__(self, parent, download_dir, _format):
         super().__init__()
-        self.setup_ui()
-        self.setup_vars(parent, pretty_tab_number)
-        self.directory_picker = DirectoryPicker(parent, on_select=self.update_download_directory_indicators)
+        self.setup_vars(parent)
+        self.setup_ui(_format)
+        self.directory_picker = DirectoryPicker(
+            parent,
+            on_select=self.update_download_directory_indicators,
+            path=download_dir
+        )
         self.event_invoker = utils.Invoker()
         self.connect_signals_and_slots()
         self.downloader = Downloader(
@@ -36,32 +40,43 @@ class Tab(QWidget):
         )
 
 
-    def setup_ui(self):
+    def setup_ui(self, _format):
         self.ui = Ui_Tab()
         self.ui.setupUi(self)
 
         QShortcut(QKeySequence("Alt+f"), self).activated.connect(lambda: self.show_combobox_popup(self.ui.formatComboBox))
         QShortcut(QKeySequence("Alt+q"), self).activated.connect(lambda: self.show_combobox_popup(self.ui.qualityComboBox))
         QShortcut(QKeySequence("Alt+s"), self).activated.connect(lambda: self.show_combobox_popup(self.ui.subtitlesComboBox))
+        
+        self.ui.qualityComboBox.clear()
+        for data, value in Config.DEFAULT_QUALITIES[_format].items():
+            self.ui.qualityComboBox.addItem(value, data)
 
 
-    def setup_vars(self, parent, pretty_tab_number):
+    def setup_vars(self, parent):
         self.parent = parent
-        self.pretty_tab_number = pretty_tab_number
         self.thread_future = None
         self.cancel_progress = False
         self.thread_running = False
         self.being_destroyed = False
-        self.user_answer = None
         self.changing_plain_text_edit = False
+        self.changing_combobox = False
+        self.preferred_quality_selected = True
+        self.last_used_subtitle_lang = ""
+        self.last_used_quality = {
+            True: {"Audio": None, "Video": None},
+            False: {"Audio": None, "Video": None}
+        }
     
 
     def connect_signals_and_slots(self):
         self.ui.dataPullButton.clicked.connect(self.start_update_info)
         self.ui.downloadButton.clicked.connect(self.start_download)
         self.ui.setDownloadFolderButton.clicked.connect(self.directory_picker.open)
-        self.ui.formatComboBox.currentTextChanged.connect(self.show_new_qualities)
-        self.ui.plainTextEdit.textChanged.connect(self.on_text_change)
+        self.ui.formatComboBox.currentTextChanged.connect(lambda: self.show_new_qualities())
+        self.ui.urlEntry.textChanged.connect(self.on_url_change)
+        self.ui.qualityComboBox.currentTextChanged.connect(self.update_last_used_quality)
+        self.ui.subtitlesComboBox.currentTextChanged.connect(self.update_last_used_subtitle_lang)
 
 
     def update_status_indicators(self, situation=None, progress=None, percentage=None):
@@ -73,14 +88,14 @@ class Tab(QWidget):
                 progress_text = ""
 
             self.ui.statusLabel.setText(f"{Config.STATUS_LABEL_TEXT[situation]}{progress_text}")
-            if isinstance(percentage, int):
+            if percentage is not None:
                 self.ui.progressBar.setValue(percentage)
-            self.parent.update_tab(tab_index, self.pretty_tab_number, situation, progress)
+            self.parent.update_tab(tab_index, situation, progress)
             self.ui.statusIconLabel.setPixmap(Config.STATUS_LABEL_ICONS[situation].pixmap(QSize(28, 28)))
         else:
             self.ui.statusLabel.setText(str())
             self.ui.progressBar.setValue(0)
-            self.parent.update_tab(tab_index, self.pretty_tab_number)
+            self.parent.update_tab(tab_index)
             self.ui.statusIconLabel.setPixmap(QPixmap())
 
 
@@ -91,11 +106,8 @@ class Tab(QWidget):
 
     def prep_thread_start(self):
         self.thread_running = True
-
-        urls = utils.plain_text_to_set(self.ui.plainTextEdit.toPlainText())
-        self.change_plain_text_edit(utils.list_to_plain_text(urls))
-
-        self.ui.plainTextEdit.setReadOnly(True)
+        urls = utils.plain_text_to_set(self.ui.urlEntry.toPlainText())
+        self.ui.urlEntry.setReadOnly(True)
 
         return urls
     
@@ -108,7 +120,7 @@ class Tab(QWidget):
     
 
     def restore_widgets_to_normal(self, situation, percentage):
-        self.ui.plainTextEdit.setReadOnly(False)
+        self.ui.urlEntry.setReadOnly(False)
         self.ui.formatComboBox.setEnabled(True)
         self.ui.qualityComboBox.setEnabled(True)
         self.ui.subtitlesComboBox.setEnabled(True)
@@ -123,7 +135,7 @@ class Tab(QWidget):
     
     
     def start_update_info(self):
-        if not self.ui.plainTextEdit.toPlainText():
+        if not self.ui.urlEntry.toPlainText():
             return
 
         if self.thread_alive():
@@ -132,6 +144,7 @@ class Tab(QWidget):
             self.update_status_indicators("cancelling_data_pull")
         else:
             urls = self.prep_thread_start()
+            self.change_plain_text_edit(utils.list_to_plain_text(urls))
             self.update_status_indicators("pulling_data", (1, len(urls)), 0)
             self.ui.dataPullButton.setText(Config.BUTTON_TEXT["refresh"]["secondary"])
             self.ui.downloadButton.setEnabled(False)
@@ -141,7 +154,7 @@ class Tab(QWidget):
 
 
     def start_download(self):
-        if not self.ui.plainTextEdit.toPlainText():
+        if not self.ui.urlEntry.toPlainText():
             return
 
         if self.thread_alive():
@@ -212,9 +225,6 @@ class Tab(QWidget):
             print(e)
             self.prep_thread_exit("data_pull_failed")
             return
-        
-        if self.downloader.logs.pending_urls:
-            self.handle_invalid_url_warning(self.downloader.logs.pending_urls, error_type="data_pull")
 
         if self.downloader.logs.all_failed():
             self.prep_thread_exit("data_pull_failed")
@@ -222,7 +232,7 @@ class Tab(QWidget):
 
         self.run_in_gui_thread(self.show_new_subtitles)
         self.run_in_gui_thread(self.show_new_qualities)
-        
+
         self.prep_thread_exit("data_pull_finished", percentage=100)
 
 
@@ -231,7 +241,6 @@ class Tab(QWidget):
             if not self.downloader.cache.available(urls):
                 self.downloader.extract_urls(urls)
                 if self.downloader.logs.all_failed():
-                    self.handle_invalid_url_warning(self.downloader.logs.pending_urls, error_type="data_pull")
                     self.prep_thread_exit("download_failed")
                     return
                 self.run_in_gui_thread(lambda: self.update_status_indicators("downloading", (1, self.downloader.cache.extracted_url_count), 0))
@@ -248,8 +257,16 @@ class Tab(QWidget):
             else:
                 subtitles = None 
 
+            self.run_in_gui_thread(
+                lambda:
+                    self.change_plain_text_edit(
+                        utils.list_to_plain_text(
+                            self.downloader.cache.extracted_urls.union(self.downloader.cache.failed_urls)
+                        )
+                    )
+            )
+
             self.downloader.download(
-                urls=urls,
                 download_dir=self.directory_picker.path,
                 file_type=Config.FORMATS[self.ui.formatComboBox.currentText()],
                 subtitles=subtitles,
@@ -268,69 +285,32 @@ class Tab(QWidget):
             print(e)
             self.prep_thread_exit("download_failed")
             return
-        if self.downloader.logs.pending_urls or self.downloader.cache.failed_urls:
-            self.handle_invalid_url_warning(self.downloader.logs.pending_urls | self.downloader.cache.failed_urls, error_type="download")
         if self.downloader.logs.all_failed():
             self.prep_thread_exit("download_failed")
             return
+        if self.downloader.logs.pending_urls or self.downloader.cache.failed_urls:
+            self.prep_thread_exit("download_partially_failed")
 
         self.prep_thread_exit("download_finished", 100)
 
 
-    def display_invalid_url_warning(self, text):
-        answer = QMessageBox.warning(
-            self,
-            Config.WINDOW_TITLES["error"].replace("<pretty_tab_number>", str(self.pretty_tab_number)),
-            text,
-            buttons=QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            defaultButton=QMessageBox.StandardButton.Yes,
-        )
-        if answer == QMessageBox.Yes:
-            self.user_answer = True
-        else:
-            self.user_answer = False
-
-        self.parent.popup_window_running = False
-    
-
-    def handle_invalid_url_warning(self, urls, error_type="download"):
-        if error_type == "download":
-            beggining_text = f"The following {len(urls)} URLs couldn't be downloaded:"
-        else:
-            beggining_text = f"The following {len(urls)} URLs are invalid:"
-
-        url_list_text = "<ul>"
-        for url in urls:
-            url_list_text += f"<li><a href=\"{url}\">{url}</a></li>"
-        url_list_text += "</ul>"
-
-        ending_text = "Remove them from the text entry?"
-        text = beggining_text + url_list_text + ending_text
-
-        while self.parent.popup_window_running:
-            sleep(0.01)
-
-        self.parent.popup_window_running = True
-        self.run_in_gui_thread(lambda: self.display_invalid_url_warning(text))
-
-        while self.parent.popup_window_running:
-            sleep(0.01)
-
-        if self.user_answer:
-            self.remove_urls_from_entry(urls)
-
-
     def remove_urls_from_entry(self, urls):
-        text = self.ui.plainTextEdit.toPlainText()
+        text = self.ui.urlEntry.toPlainText()
         self.run_in_gui_thread(lambda: self.change_plain_text_edit(utils.remove_lines(text, urls)))
    
 
-    def on_text_change(self):
+    def on_url_change(self):
         if not self.changing_plain_text_edit and not self.thread_running:
-            utils.update_combobox_items(self.ui.qualityComboBox)
-            utils.update_combobox_items(self.ui.subtitlesComboBox)
-            self.update_status_indicators()
-            self.downloader.metadata.clear()
+            if self.downloader.cache.available(
+                utils.plain_text_to_set(self.ui.urlEntry.toPlainText())
+            ) and self.downloader.metadata.exists():
+                self.show_new_subtitles()
+                self.show_new_qualities()
+                self.update_status_indicators("data_pull_finished", percentage=100)
+            else:
+                self.show_new_qualities(defaults=True)
+                self.show_new_subtitles(defaults=True)
+                self.update_status_indicators()
 
 
     def show_combobox_popup(self, combobox):
@@ -345,26 +325,87 @@ class Tab(QWidget):
         )
 
 
-    def show_new_qualities(self):
+    def show_new_qualities(self, defaults=False):       
         _format = self.ui.formatComboBox.currentText()
-        if Config.FORMATS[_format] == "mp3":
-            utils.update_combobox_items(self.ui.qualityComboBox, self.downloader.metadata.bitrates)
-        elif Config.FORMATS[_format] == "mp4":
-            utils.update_combobox_items(self.ui.qualityComboBox, self.downloader.metadata.resolutions)
+
+        if defaults:
+            qualities = Config.DEFAULT_QUALITIES[self.ui.formatComboBox.currentText()]
+            self.preferred_quality_selected = True
+            self.ui.qualityLabel.setText(Config.QUALITY_LABEL_TEXT["preferred"])
+        else:
+            match Config.FORMATS[_format]:
+                case "mp3":
+                    qualities = self.downloader.metadata.bitrates
+                case "mp4":
+                    qualities = self.downloader.metadata.resolutions
+            self.preferred_quality_selected = False
+            self.ui.qualityLabel.setText(Config.QUALITY_LABEL_TEXT["exact"])
+        
+        self.changing_combobox = True
+        self.ui.qualityComboBox.clear()
+        for data, value in qualities.items():
+            self.ui.qualityComboBox.addItem(value, data)
+        self.changing_combobox = False
+
+        if (
+            (quality := self.last_used_quality[self.preferred_quality_selected][_format]) in qualities
+            or (quality := self.last_used_quality[not self.preferred_quality_selected][_format]) in qualities
+        ):
+            self.ui.qualityComboBox.setCurrentIndex(
+                self.ui.qualityComboBox.findData(quality)
+            )
+        elif (quality := self.parent.settings.value(f"{_format.lower()}_quality", type=int)) in qualities:
+            self.ui.qualityComboBox.setCurrentIndex(
+                self.ui.qualityComboBox.findData(quality)
+            )
+        else:
+            self.ui.qualityComboBox.setCurrentIndex(0)
 
 
-    def show_new_subtitles(self):
-        if self.downloader.metadata.subtitles:
+    def show_new_subtitles(self, defaults=False):
+        not_empty = self.downloader.metadata.subtitles and not defaults
+        
+        if not_empty:
             subtitles = {None: "None"} | self.downloader.metadata.subtitles
         else:
             subtitles = {}
-        utils.update_combobox_items(
-            self.ui.subtitlesComboBox, subtitles)
-    
+
+        self.changing_combobox = True
+        self.ui.subtitlesComboBox.clear()
+        for data, value in subtitles.items():
+            self.ui.subtitlesComboBox.addItem(value, data)
+        self.changing_combobox = False
+
+        if not_empty:
+            if self.last_used_subtitle_lang in subtitles:
+                self.ui.subtitlesComboBox.setCurrentIndex(
+                    self.ui.subtitlesComboBox.findData(self.last_used_subtitle_lang)
+                )
+            elif (lang_code := self.parent.settings.value("subtitle_lang")) in subtitles:
+                self.ui.subtitlesComboBox.setCurrentIndex(
+                    self.ui.subtitlesComboBox.findData(lang_code)
+                )
+            elif (lang_code := QLocale.system().name().replace("_", "-")) in subtitles:
+                self.ui.subtitlesComboBox.setCurrentIndex(
+                    self.ui.subtitlesComboBox.findData(lang_code)
+                )
+            else:
+                self.ui.subtitlesComboBox.setCurrentIndex(0)
+
+
+    def update_last_used_quality(self):
+        if not self.changing_combobox:
+            self.last_used_quality[self.preferred_quality_selected][self.ui.formatComboBox.currentText()] = self.ui.qualityComboBox.currentData()
+
+
+    def update_last_used_subtitle_lang(self):
+        if not self.changing_combobox:
+            self.last_used_subtitle_lang = self.ui.subtitlesComboBox.currentData()
+
 
     def change_plain_text_edit(self, text=""):
         self.changing_plain_text_edit = True
-        self.ui.plainTextEdit.setPlainText(text)
+        self.ui.urlEntry.setPlainText(text)
         self.changing_plain_text_edit = False
 
 

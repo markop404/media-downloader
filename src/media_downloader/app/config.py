@@ -50,14 +50,45 @@ class Config:
         "converting": "Downloading…",
         "no_internet": "Failed",
     }
-    WINDOW_TITLES = {
-        "error": "Error - Tab <pretty_tab_number>",
-    }
     BUTTON_TEXT = {
-        "download": {"default": "&Download", "secondary": "Cancel &Download"},
-        "refresh": {"default": "&Load Options", "secondary": "Cancel Option &Load"},
+        "download": {
+            "default": "&Download",
+            "secondary": "Cancel &Download",
+        },
+        "refresh": {
+            "default": "&Load Options",
+            "secondary": "Cancel Option &Loading",
+        },
+    }
+    QUALITY_LABEL_TEXT = {
+        "preferred": "Preferred <u>Q</u>uality:",
+        "exact": "<u>Q</u>uality:",
     }
     FORMATS = {
         "Audio": "mp3",
         "Video": "mp4",
     }
+    DEFAULT_QUALITIES = {
+        "Audio": {
+            0: "Best",
+            256: "256kbps",
+            192: "192kbps",
+            160: "160kbps",
+            128: "128kbps",
+            96: "96kbps",
+            64: "64kbps",
+            48: "48kbps",
+        },
+        "Video": {
+            0: "Best",
+            2160: "2160p",
+            1440: "1440p",
+            1080: "1080p",
+            720: "720p",
+            480: "480p",
+            360: "360p",
+            240: "240p",
+            144: "144p",
+        },
+    }
+    EMPTY_TAB_TEXT = "New Tab"
