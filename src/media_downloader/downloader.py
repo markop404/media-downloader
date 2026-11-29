@@ -169,6 +169,7 @@ class Downloader:
                 break
         
         self.cache.__init__(urls=urls.copy(), extracted_urls=extracted_urls, failed_urls=self.logs.pending_urls)
+        self.metadata.__init__()
 
     def fetch_metadata(self, urls):
         YoutubeDL, DownloadError = self.get_yt_dlp()
