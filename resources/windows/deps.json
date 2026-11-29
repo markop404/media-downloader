@@ -7,8 +7,8 @@
         ],
         "sources": {
             "x64": {
-                "url": "https://github.com/yt-dlp/FFmpeg-Builds/releases/download/autobuild-2026-11-16-23-35/ffmpeg-N-128970-g11337618b2-win64-gpl.zip",
-                "sha256": "66789a599f9b6606036f29980ee054abe75201f18a24ca24c623a78c9be3f7c0"
+                "url": "https://github.com/yt-dlp/FFmpeg-Builds/releases/download/autobuild-2026-11-28-21-46/ffmpeg-N-129351-gcf5dd2e0b9-win64-gpl.zip",
+                "sha256": "6e5031d62f96ffc27cd3939a832df3b7528f1e0871e0f27d66ad012a421049d1"
             }
         }
     }

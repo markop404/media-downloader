@@ -38,16 +38,16 @@
             "sources": [
                 {
                     "type": "archive",
-                    "url": "https://github.com/yt-dlp/FFmpeg-Builds/releases/download/autobuild-2026-11-16-23-35/ffmpeg-N-128970-g11337618b2-linux64-gpl.tar.xz",
-                    "sha256": "49d74477584a7a5d786003d7ef67e1e42304c022239ee1186ade87eefb480687",
+                    "url": "https://github.com/yt-dlp/FFmpeg-Builds/releases/download/autobuild-2026-11-28-21-46/ffmpeg-N-129351-gcf5dd2e0b9-linux64-gpl.tar.xz",
+                    "sha256": "a5a795bc302254b1fddbce1d8a4018c75b50d0fb6949825541274fe5c0660310",
                     "only-arches": [
                         "x86_64"
                     ]
                 },
                 {
                     "type": "archive",
-                    "url": "https://github.com/yt-dlp/FFmpeg-Builds/releases/download/autobuild-2026-11-16-23-35/ffmpeg-N-128970-g11337618b2-linuxarm64-gpl.tar.xz",
-                    "sha256": "ed02df7476f6d5faf57ccbb434519b2e52d53e91d09d03c8608261bee69af79d",
+                    "url": "https://github.com/yt-dlp/FFmpeg-Builds/releases/download/autobuild-2026-11-28-21-46/ffmpeg-N-129351-gcf5dd2e0b9-linuxarm64-gpl.tar.xz",
+                    "sha256": "9d86c67faca03b26a4a8c1999f38144e45cecc5162a537b80a2ff37daa7578cb",
                     "only-arches": [
                         "aarch64"
                     ]
@@ -66,9 +66,8 @@
             ],
             "sources": [
                 {
-                    "type": "git",
-                    "url": "https://github.com/markop404/media-downloader/",
-                    "tag": "v5.1.5"
+                    "type": "dir",
+                    "path": "."
                 }
             ]
         }
