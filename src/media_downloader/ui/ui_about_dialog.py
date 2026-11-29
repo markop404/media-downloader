@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'about_dialog.ui'
+## Form generated from reading UI file 'about_dialogSrfOvE.ui'
 ##
-## Created by: Qt User Interface Compiler version 6.10.1
+## Created by: Qt User Interface Compiler version 6.12.0
 ##
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
@@ -82,6 +82,7 @@ class Ui_AboutDialog(object):
 
         self.creditsLabel = QLabel(self.aboutTab)
         self.creditsLabel.setObjectName(u"creditsLabel")
+        self.creditsLabel.setWordWrap(True)
         self.creditsLabel.setOpenExternalLinks(True)
         self.creditsLabel.setTextInteractionFlags(Qt.TextInteractionFlag.LinksAccessibleByMouse|Qt.TextInteractionFlag.TextSelectableByMouse)
 
@@ -168,7 +169,7 @@ class Ui_AboutDialog(object):
         self.appNameLabel.setText(QCoreApplication.translate("AboutDialog", u"Media Downloader", None))
         self.descriptionLabel.setText(QCoreApplication.translate("AboutDialog", u"Web video/audio downloader", None))
         self.versionLabel.setText(QCoreApplication.translate("AboutDialog", u"Unspecified version", None))
-        self.creditsLabel.setText(QCoreApplication.translate("AboutDialog", u"Made by <a href=\"https://markopejic.com\">Marko Peji\u0107</a>", None))
+        self.creditsLabel.setText(QCoreApplication.translate("AboutDialog", u"This app is the result of countless hours of development by <a href=\"https://markopejic.com\">Marko Peji\u0107</a>. If you find this app useful, please consider <a href=\"https://downloader.markopejic.com/donate\">donating</a>.", None))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.aboutTab), QCoreApplication.translate("AboutDialog", u"About", None))
         self.donateButton.setText(QCoreApplication.translate("AboutDialog", u"Donate", None))
         self.supportedWebsitesButton.setText(QCoreApplication.translate("AboutDialog", u"Supported Websites", None))

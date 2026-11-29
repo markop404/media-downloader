@@ -112,7 +112,10 @@
        <item>
         <widget class="QLabel" name="creditsLabel">
          <property name="text">
-          <string>Made by &lt;a href=&quot;https://markopejic.com&quot;&gt;Marko Pejić&lt;/a&gt;</string>
+          <string>This app is the result of countless hours of development by &lt;a href=&quot;https://markopejic.com&quot;&gt;Marko Pejić&lt;/a&gt;. If you find this app useful, please consider &lt;a href=&quot;https://downloader.markopejic.com/donate&quot;&gt;donating&lt;/a&gt;.</string>
+         </property>
+         <property name="wordWrap">
+          <bool>true</bool>
          </property>
          <property name="openExternalLinks">
           <bool>true</bool>
