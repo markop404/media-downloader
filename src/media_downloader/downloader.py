@@ -286,7 +286,7 @@ class Downloader:
             self.failed_urls = failed_urls
 
         def available(self, urls):
-            return urls == self.urls
+            return urls and (urls == self.urls or urls == self.extracted_urls)
 
     class ProgressFunc:
         def __init__(self, download=None, downloaded=None, extracted=None, fetched=None, conversion=None):
