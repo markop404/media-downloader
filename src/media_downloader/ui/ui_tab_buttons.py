@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'tab_buttonsKMrmro.ui'
+## Form generated from reading UI file 'tab_buttonsJYmfSN.ui'
 ##
-## Created by: Qt User Interface Compiler version 6.9.2
+## Created by: Qt User Interface Compiler version 6.12.0
 ##
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
@@ -28,27 +28,20 @@ class Ui_TabButtons(object):
         self.horizontalLayout.setContentsMargins(-1, 0, 0, 0)
         self.newTabButton = QPushButton(TabButtons)
         self.newTabButton.setObjectName(u"newTabButton")
-        sizePolicy = QSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
-        sizePolicy.setHorizontalStretch(0)
-        sizePolicy.setVerticalStretch(0)
-        sizePolicy.setHeightForWidth(self.newTabButton.sizePolicy().hasHeightForWidth())
-        self.newTabButton.setSizePolicy(sizePolicy)
         self.newTabButton.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         icon = QIcon(QIcon.fromTheme(QIcon.ThemeIcon.ListAdd))
         self.newTabButton.setIcon(icon)
 
         self.horizontalLayout.addWidget(self.newTabButton)
 
-        self.menuButton = QPushButton(TabButtons)
-        self.menuButton.setObjectName(u"menuButton")
-        sizePolicy.setHeightForWidth(self.menuButton.sizePolicy().hasHeightForWidth())
-        self.menuButton.setSizePolicy(sizePolicy)
-        self.menuButton.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.aboutButton = QPushButton(TabButtons)
+        self.aboutButton.setObjectName(u"aboutButton")
+        self.aboutButton.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         icon1 = QIcon(QIcon.fromTheme(QIcon.ThemeIcon.HelpAbout))
-        self.menuButton.setIcon(icon1)
-        self.menuButton.setFlat(True)
+        self.aboutButton.setIcon(icon1)
+        self.aboutButton.setFlat(True)
 
-        self.horizontalLayout.addWidget(self.menuButton)
+        self.horizontalLayout.addWidget(self.aboutButton)
 
 
         self.retranslateUi(TabButtons)
@@ -64,7 +57,7 @@ class Ui_TabButtons(object):
         self.newTabButton.setShortcut(QCoreApplication.translate("TabButtons", u"Ctrl+T", None))
 #endif // QT_CONFIG(shortcut)
 #if QT_CONFIG(tooltip)
-        self.menuButton.setToolTip(QCoreApplication.translate("TabButtons", u"Help", None))
+        self.aboutButton.setToolTip(QCoreApplication.translate("TabButtons", u"About Media Downloader", None))
 #endif // QT_CONFIG(tooltip)
         pass
     # retranslateUi
