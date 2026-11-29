@@ -116,7 +116,6 @@ class Downloader:
                 except DownloadError as e:
                     print(e)
                     self.check_internet()
-                    self.logs.errors.add(e)
                     url = None
                 else:
                     processed_url_count += 1
@@ -152,7 +151,6 @@ class Downloader:
                 except DownloadError as e:
                     print(e)
                     self.check_internet()
-                    self.logs.errors.add(e)
                 else:
                     if url_entries := self.get_value_if_exists("entries", url_data, list):
                         for entry in url_entries:
@@ -196,7 +194,6 @@ class Downloader:
                 except DownloadError as e:
                     print(e)
                     self.check_internet()
-                    self.logs.errors.add(e)
                 else:
                     if url_entries := self.get_value_if_exists("entries", url_data, list):
                         for entry in url_entries:
@@ -258,13 +255,12 @@ class Downloader:
         self.metadata.__init__(resolutions=resolutions, bitrates=bitrates, subtitles=subtitles)
 
     class Logs:
-        def __init__(self, pending_urls=set(), errors=set()):
+        def __init__(self, pending_urls=set()):
             self.pending_urls = pending_urls
             self.total_url_count = len(pending_urls)
-            self.errors = errors
 
         def all_failed(self):
-            return len(self.pending_urls) == self.total_url_count and self.errors
+            return len(self.pending_urls) == self.total_url_count
 
         def clear(self):
             self.__init__()
