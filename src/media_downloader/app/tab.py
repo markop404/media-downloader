@@ -255,7 +255,8 @@ class Tab(QWidget):
                 subtitles=subtitles,
                 quality=self.ui.qualityComboBox.currentData(),
                 embed_subtitles=self.ui.embedSubtitlesCheckBox.isChecked(),
-                crop_thumbnails=self.ui.cropThumbnailsCheckBox.isChecked()
+                crop_thumbnails=self.ui.cropThumbnailsCheckBox.isChecked(),
+                include_id_in_filename=self.ui.includeIdInFilenameCheckBox.isChecked()
             )
         except self.ForceCancel:
             self.prep_thread_exit("download_cancelled")

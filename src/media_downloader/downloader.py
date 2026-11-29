@@ -36,6 +36,7 @@ class Downloader:
         quality=None,
         embed_subtitles=True,
         crop_thumbnails=False,
+        include_id_in_filename=True
     ):
         if self.cache.available(urls) or not urls:
             urls = self.cache.extracted_urls
@@ -48,7 +49,10 @@ class Downloader:
             "noplaylist": True,
             "noprogress": True,
             "outtmpl": {
-                "default": path.join(download_dir, "%(title)s (%(id)s).%(ext)s"),
+                "default": path.join(
+                    download_dir,
+                    f"%(title)s{' [%(id)s]' if include_id_in_filename else ''}.%(ext)s"
+                ),
                 "pl_thumbnail": "",
             },
             "windowsfilenames": True,

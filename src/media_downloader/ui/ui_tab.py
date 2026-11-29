@@ -106,6 +106,13 @@ class Ui_Tab(object):
 
         self.verticalLayout.addLayout(self.downloadOptionsFormLayout)
 
+        self.includeIdInFilenameCheckBox = QCheckBox(Tab)
+        self.includeIdInFilenameCheckBox.setObjectName(u"includeIdInFilenameCheckBox")
+        self.includeIdInFilenameCheckBox.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.includeIdInFilenameCheckBox.setChecked(True)
+
+        self.verticalLayout.addWidget(self.includeIdInFilenameCheckBox, 0, Qt.AlignmentFlag.AlignHCenter)
+
         self.cropThumbnailsCheckBox = QCheckBox(Tab)
         self.cropThumbnailsCheckBox.setObjectName(u"cropThumbnailsCheckBox")
         self.cropThumbnailsCheckBox.setFocusPolicy(Qt.FocusPolicy.NoFocus)
