@@ -28,11 +28,7 @@ A simple Qt frontend for [yt-dlp](https://github.com/yt-dlp/yt-dlp) written in P
 - Supports downloading & embedding subtitles
 - Allows you to download and work with multiple URLs at once
 - Automatically embeds video chapters, thumbnails & metadata
-- Supports cropping thumbnails / album arts to square shape (useful when downloading music)
-
-## Status
-
-Development in this repository is currently **limited to maintenance and bug fixes only**. When I will have the time, I will do a complete rewrite of the app and implement some of the missing features/ideas I have.
+- Supports cropping thumbnails/album art to square shape (useful when downloading music)
 
 ## Support
 
@@ -83,12 +79,6 @@ This project aims to create an application that:
 
 Any contributions are highly appreciated as long as they follow project's goals.
 
-## Planned features
-
-- More advanced options
-- Remember previously used settings
-- Support for macOS
-
 ## License
 
 All versions above (including) 3.1.0 are licensed under [GPL version 3 or later](https://www.gnu.org/licenses/gpl-3.0.html). All versions below 3.1.0 are closed source and are not available in this repository.
@@ -98,9 +88,6 @@ All versions above (including) 3.1.0 are licensed under [GPL version 3 or later]
 Videos on YouTube and other sites may be subject to DMCA protection. The authors of Media Downloader do not endorse, and are not responsible for, the use of this application in means that will violate these laws.
 
 ## Running from source on macOS
-
-> [!NOTE]
-> macOS will be supported in the future, at which point the instructions will be removed.
 
 > [!IMPORTANT]
 > The instructions below assume you have [Homebrew](https://brew.sh/) installed.
