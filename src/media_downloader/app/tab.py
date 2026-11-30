@@ -127,6 +127,7 @@ class Tab(QWidget):
         self.ui.setDownloadFolderButton.setEnabled(True)
         self.ui.embedSubtitlesCheckBox.setEnabled(True)
         self.ui.cropThumbnailsCheckBox.setEnabled(True)
+        self.ui.includeIdInFilenameCheckBox.setEnabled(True)
         self.ui.dataPullButton.setEnabled(True)
         self.ui.downloadButton.setEnabled(True)
         self.ui.dataPullButton.setText(Config.BUTTON_TEXT["refresh"]["default"])
@@ -251,6 +252,7 @@ class Tab(QWidget):
             self.run_in_gui_thread(lambda: self.ui.setDownloadFolderButton.setEnabled(False))
             self.run_in_gui_thread(lambda: self.ui.embedSubtitlesCheckBox.setEnabled(False))
             self.run_in_gui_thread(lambda: self.ui.cropThumbnailsCheckBox.setEnabled(False))
+            self.run_in_gui_thread(lambda: self.ui.includeIdInFilenameCheckBox.setEnabled(False))
             
             if subtitles := self.ui.subtitlesComboBox.currentData():
                subtitles = [subtitles]
