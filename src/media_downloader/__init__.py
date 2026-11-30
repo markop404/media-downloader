@@ -1,4 +1,4 @@
-VERSION = "v6.0.0"
+VERSION = "v6.0.1"
 
 from .app import Application
 

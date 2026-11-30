@@ -20,6 +20,15 @@
   <url type="vcs-browser">https://downloader.markopejic.com/source-code</url>
 
   <releases>
+    <release version="6.0.1" date="2026-11-30">
+      <description>
+        <ul>
+          <li>Added an option to download all media in the best quality</li>
+          <li>Fixed a UI glitch where the "Include media ID in filename" checkbox wouldn't be disabled during the download process</li>
+          <li>The app now automatically picks the subtitle language based on system language</li>
+        </ul>
+      </description>
+    </release>
     <release version="6.0.0" date="2026-11-29">
       <description>
         <ul>
@@ -28,6 +37,7 @@
           <li>Replaced error windows with leftover URLs</li>
           <li>Improved user interface behavior and text</li>
           <li>Added a donation popup that appears once every December after some usage</li>
+          <li>Forced Adwaita theme on GNOME in order to properly follow the color scheme</li>
         </ul>
       </description>
     </release>
