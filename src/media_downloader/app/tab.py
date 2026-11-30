@@ -340,6 +340,7 @@ class Tab(QWidget):
                     qualities = self.downloader.metadata.bitrates
                 case "mp4":
                     qualities = self.downloader.metadata.resolutions
+            qualities = {0: "Best"} | qualities
             self.preferred_quality_selected = False
             self.ui.qualityLabel.setText(Config.QUALITY_LABEL_TEXT["exact"])
         
