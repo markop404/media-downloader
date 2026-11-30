@@ -384,16 +384,21 @@ class Tab(QWidget):
                 self.ui.subtitlesComboBox.setCurrentIndex(
                     self.ui.subtitlesComboBox.findData(self.last_used_subtitle_lang)
                 )
-            elif (lang_code := self.parent.settings.value("subtitle_lang")) in subtitles:
-                self.ui.subtitlesComboBox.setCurrentIndex(
-                    self.ui.subtitlesComboBox.findData(lang_code)
-                )
-            elif (lang_code := QLocale.system().name().replace("_", "-")) in subtitles:
+            elif (lang_code := self.parent.settings.value("subtitle_lang", "")) in subtitles:
                 self.ui.subtitlesComboBox.setCurrentIndex(
                     self.ui.subtitlesComboBox.findData(lang_code)
                 )
             else:
-                self.ui.subtitlesComboBox.setCurrentIndex(0)
+                locale = QLocale.system()
+                if (
+                    (lang_code := locale.bcp47Name()) in subtitles
+                    or (lang_code := QLocale.languageToCode(locale.language())) in subtitles
+                ):
+                    self.ui.subtitlesComboBox.setCurrentIndex(
+                        self.ui.subtitlesComboBox.findData(lang_code)
+                    )
+                else:
+                    self.ui.subtitlesComboBox.setCurrentIndex(0)
 
 
     def update_last_used_quality(self):
