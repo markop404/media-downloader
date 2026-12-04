@@ -4,21 +4,47 @@
   <id>com.markopejic.downloader</id>
   <name>Media Downloader</name>
   <summary>Web video/audio downloader</summary>
-
   <content_rating type="oars-1.0" />
   <metadata_license>FSFAP</metadata_license>
   <project_license>GPL-3.0-or-later</project_license>
-
   <developer id="com.markopejic">
     <name>Marko Pejić</name>
   </developer>
-
   <url type="bugtracker">https://downloader.markopejic.com/report-an-issue</url>
   <url type="contact">https://markopejic.com</url>
   <url type="donation">https://downloader.markopejic.com/donate</url>
   <url type="homepage">https://downloader.markopejic.com</url>
   <url type="vcs-browser">https://downloader.markopejic.com/source-code</url>
-
+  <branding>
+    <color type="primary" scheme_preference="light">#78cdcd</color>
+    <color type="primary" scheme_preference="dark">#60a4a4</color>
+  </branding>
+  <description>
+    <ul>
+        <li>Download from hundreds of websites</li>
+        <li>Download mp3 (audio) or mp4 (video)</li>
+        <li>Download playlists and whole channels</li>
+        <li>Download or embed subtitles</li>
+        <li>Embed video chapters, thumbnails and metadata</li>
+        <li>Crop thumbnails/album art to square shape (useful when downloading music)</li>
+        <li>Download and work with multiple URLs at once</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">com.markopejic.downloader.desktop</launchable>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Downloading multiple URLs & loading options in another tab</caption>
+      <image>https://raw.githubusercontent.com/markop404/media-downloader/v6.0.1/resources/screenshots/plasma-light.png</image>
+    </screenshot>
+  </screenshots>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+    <control>touch</control>
+  </supports>
+  <requires>
+    <display_length compare="ge">360</display_length>
+  </requires>
   <releases>
     <release version="6.0.1" date="2026-11-30">
       <description>
@@ -175,40 +201,4 @@
       </description>
     </release>
   </releases>
-
-  <branding>
-    <color type="primary" scheme_preference="light">#78cdcd</color>
-    <color type="primary" scheme_preference="dark">#60a4a4</color>
-  </branding>
-  
-  <description>
-    <ul>
-        <li>Download from hundreds of websites</li>
-        <li>Download mp3 (audio) or mp4 (video)</li>
-        <li>Download playlists and whole channels</li>
-        <li>Download or embed subtitles</li>
-        <li>Embed video chapters, thumbnails and metadata</li>
-        <li>Crop thumbnails/album art to square shape (useful when downloading music)</li>
-        <li>Download and work with multiple URLs at once</li>
-    </ul>
-  </description>
-  
-  <launchable type="desktop-id">com.markopejic.downloader.desktop</launchable>
-  
-  <screenshots>
-    <screenshot type="default">
-      <caption>Downloading multiple URLs & loading options in another tab</caption>
-      <image>https://raw.githubusercontent.com/markop404/media-downloader/v6.0.1/resources/screenshots/plasma-light.png</image>
-    </screenshot>
-  </screenshots>
-
-  <supports>
-    <control>pointing</control>
-    <control>keyboard</control>
-    <control>touch</control>
-  </supports>
-  
-  <requires>
-    <display_length compare="ge">360</display_length>
-  </requires>
 </component>
