@@ -197,7 +197,14 @@
   
   <screenshots>
     <screenshot type="default">
+      <caption>Downloading multiple URLs & loading options in another tab</caption>
       <image>https://raw.githubusercontent.com/markop404/media-downloader/v6.0.1/resources/screenshots/plasma-light.png</image>
     </screenshot>
   </screenshots>
+
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+    <control>touch</control>
+  </supports>
 </component>
