@@ -7,11 +7,11 @@
     <strong>Download video/audio from the web</strong>
     <br>
     <a href="https://downloader.markopejic.com/">Website</a>
-    ·
+    &nbsp;·&nbsp;
     <a href="#installation">Installation</a>
-    ·
+    &nbsp;·&nbsp;
     <a href="#about">About</a>
-    ·
+    &nbsp;·&nbsp;
     <a href="#support">Support</a>
   </p>
   <p align="center">
