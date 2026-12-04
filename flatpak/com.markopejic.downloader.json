@@ -6,6 +6,7 @@
     "base": "io.qt.PySide.BaseApp",
     "base-version": "6.11",
     "command": "media-downloader",
+    "separate-locales": false,
     "finish-args": [
         "--share=network",
         "--socket=wayland",
@@ -19,9 +20,20 @@
         "*.a"
     ],
     "cleanup-commands": [
-        "/app/cleanup-BaseApp.sh"
+        "/app/cleanup-BaseApp.sh",
+        "rm -rf /app/lib/libLLVM*",
+        "rm -rf /app/lib/libclang*",
+        "rm -rf /app/lib/python*/site-packages/OpenGL",
+        "rm -rf /app/lib/python*/site-packages/PySide6/examples",
+        "rm -rf /app/lib/python*/site-packages/pyside6_examples-*",
+        "rm -rf /app/share/bash-completion",
+        "rm -rf /app/share/doc",
+        "rm -rf /app/share/fish",
+        "rm -rf /app/share/man",
+        "rm -rf /app/share/zsh"
     ],
     "build-options": {
+        "strip": true,
         "env": [
             "BASEAPP_REMOVE_WEBENGINE=1",
             "BASEAPP_DISABLE_NUMPY=1"
@@ -29,31 +41,6 @@
     },
     "modules": [
         "python-modules.json",
-        {
-            "name": "ffmpeg",
-            "buildsystem": "simple",
-            "build-commands": [
-                "install -Dm755 bin/ffmpeg bin/ffprobe /app/bin/"
-            ],
-            "sources": [
-                {
-                    "type": "archive",
-                    "url": "https://github.com/yt-dlp/FFmpeg-Builds/releases/download/autobuild-2026-11-28-21-46/ffmpeg-N-129351-gcf5dd2e0b9-linux64-gpl.tar.xz",
-                    "sha256": "a5a795bc302254b1fddbce1d8a4018c75b50d0fb6949825541274fe5c0660310",
-                    "only-arches": [
-                        "x86_64"
-                    ]
-                },
-                {
-                    "type": "archive",
-                    "url": "https://github.com/yt-dlp/FFmpeg-Builds/releases/download/autobuild-2026-11-28-21-46/ffmpeg-N-129351-gcf5dd2e0b9-linuxarm64-gpl.tar.xz",
-                    "sha256": "9d86c67faca03b26a4a8c1999f38144e45cecc5162a537b80a2ff37daa7578cb",
-                    "only-arches": [
-                        "aarch64"
-                    ]
-                }
-            ]
-        },
         {
             "name": "com.markopejic.downloader",
             "buildsystem": "simple",
