@@ -30,12 +30,6 @@ A simple Qt frontend for [yt-dlp](https://github.com/yt-dlp/yt-dlp) written in P
 - Automatically embeds video chapters, thumbnails & metadata
 - Supports cropping thumbnails/album art to square shape (useful when downloading music)
 
-## Support
-
-The easiest way to support this project is to star it on GitHub.
-
-You can also support the developer by making a [donation](https://downloader.markopejic.com/donate).
-
 ## Installation
 
 ### Linux
@@ -66,18 +60,37 @@ winget install --id 9PGDP7TDQVX7 --source msstore
 
 No binaries are currently built for macOS, see [instructions for running from source](#running-from-source-on-macos).
 
+## Support
+
+The easiest way to support this project is to star it on GitHub and recommend the app to others.
+
+You can also make a [donation](https://downloader.markopejic.com/donate).
+
 ## Goals
 
 This project aims to create an application that:
 
-- automates things that would have to be done manually on other similar frontends
-- only has the most used features
-- has a powerful yet simple and streamlined user interface
-- is lightweight and has a small amount of dependencies
+- automates things that would have to be done manually on other similar frontends,
+- only has the most used features,
+- has a powerful yet simple and streamlined user interface and
+- is lightweight and has a small amount of dependencies.
+
+It does not aim to create an app that supports:
+
+- translations (that would require substantial changes to the code for few benefits) or
+- advanced configuration options.
+
+It will probably never support macOS because:
+
+- I don't want to pay a subscription to be an ["Apple Developer"](https://developer.apple.com/programs/),
+- I don't have any Mac hardware lying around,
+- that would require substantial changes, like redesigning the app icon, supporting the menu bar, dock...
+- the app wouldn't get accepted in the App Store in the first place as it doesn't meet their [guidelines](https://developer.apple.com/app-store/review/guidelines/#5.2.3) and
+- I don't want to have an automatic update system just for macOS.
 
 ## Contributing
 
-Any contributions are highly appreciated as long as they follow project's goals.
+Contributions are highly appreciated as long as they follow the project's [goals](#goals).
 
 ## License
 
