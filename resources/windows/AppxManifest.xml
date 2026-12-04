@@ -13,7 +13,7 @@
     <Properties>
         <DisplayName>Media-Downloader</DisplayName>
         <PublisherDisplayName>Marko Pejić</PublisherDisplayName>
-        <Description>Web video/audio downloader</Description>
+        <Description>Download video/audio from the web</Description>
         <Logo>icons/50.png</Logo>
     </Properties>
     <Resources>
@@ -33,7 +33,7 @@
         >        
             <uap:VisualElements
                 DisplayName="Media Downloader"
-                Description="Web video/audio downloader"
+                Description="Download video/audio from the web"
                 BackgroundColor="transparent"
                 Square44x44Logo="icons/44.png"
                 Square150x150Logo="icons/150.png">

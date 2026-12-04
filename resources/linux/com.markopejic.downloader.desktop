@@ -4,7 +4,7 @@ Version=1.0
 Type=Application
 
 Name=Media Downloader
-Comment=Web video/audio downloader
+Comment=Download video/audio from the web
 Categories=AudioVideo;Network;
 Keywords=YouTube;Downloader;ytdlp;Tube;Converter;audio;video;media;download;mp4;mp3
 

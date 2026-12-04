@@ -76,7 +76,7 @@
           </font>
          </property>
          <property name="text">
-          <string>Web video/audio downloader</string>
+          <string>Download video/audio from the web</string>
          </property>
          <property name="textInteractionFlags">
           <set>Qt::TextInteractionFlag::LinksAccessibleByMouse|Qt::TextInteractionFlag::TextSelectableByMouse</set>
