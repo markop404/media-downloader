@@ -4,7 +4,7 @@
   <br>Media Downloader
 </h1>
   <p align="center">
-    <strong>Web video/audio downloader</strong>
+    <strong>Download video/audio from the web</strong>
     <br>
     <a href="https://downloader.markopejic.com/">Website</a>
     ·
