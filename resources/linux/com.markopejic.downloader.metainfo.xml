@@ -4,7 +4,7 @@
   <id>com.markopejic.downloader</id>
   <name>Media Downloader</name>
   <summary>Download video/audio from the web</summary>
-  <content_rating type="oars-1.0" />
+  <content_rating type="oars-1.1" />
   <metadata_license>FSFAP</metadata_license>
   <project_license>GPL-3.0-or-later</project_license>
   <developer id="com.markopejic">
