@@ -1,8 +1,9 @@
 import platform
 import sys
+import os
 
 from PySide6.QtWidgets import QApplication
-from PySide6.QtGui import QIcon, QGuiApplication
+from PySide6.QtGui import QIcon, QGuiApplication, Qt
 from PySide6.QtCore import QStandardPaths
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 
@@ -44,6 +45,15 @@ class Application(QApplication):
                 self.setStyle("Fusion")
             case "Darwin":
                 self.setStyle("Fusion")
+            case "Linux":
+                if os.environ.get("XDG_CURRENT_DESKTOP", "") == "GNOME":
+                    match QGuiApplication.styleHints().colorScheme():
+                        case Qt.ColorScheme.Dark:
+                            QIcon.setThemeName("breeze-dark")
+                            self.setStyle("Adwaita-dark")
+                        case Qt.ColorScheme.Light:
+                            QIcon.setThemeName("breeze")
+                            self.setStyle("Adwaita")
 
         self.main_window = MainWindow()
         self.main_window.show()
