@@ -46,7 +46,7 @@ flatpak install flathub com.markopejic.downloader
 
 <p>
   <a href="https://snapcraft.io/marko-pejic-media-downloader">
-    <img src="/resources/readme/snap-store-badge.svg" width="150">
+    <img src="/resources/readme/snap-store-badge.svg" width="170">
   </a>
 </p>
 
