@@ -8,6 +8,9 @@ lint:
   ignore:
     - library
 
+platforms:
+  amd64:
+
 parts:
   media-downloader:
     plugin: python
