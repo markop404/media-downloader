@@ -1,0 +1,48 @@
+name: marko-pejic-media-downloader
+base: core24
+adopt-info: media-downloader
+grade: stable
+confinement: strict
+
+lint:
+  ignore:
+    - library
+
+parts:
+  media-downloader:
+    plugin: python
+    source-type: git
+    source: https://github.com/markop404/media-downloader
+    source-commit: d4737ded0acca4fa759b83b176a658a9c7130042
+    parse-info: [usr/share/metainfo/com.markopejic.downloader.metainfo.xml]
+    python-packages: [PySide6-Essentials==6.11.2]
+    override-build: |
+      craftctl default
+
+      install -Dm644 resources/linux/com.markopejic.downloader.desktop \
+        ${CRAFT_PART_INSTALL}/usr/share/applications/com.markopejic.downloader.desktop
+
+      install -Dm644 resources/linux/com.markopejic.downloader.metainfo.xml \
+        ${CRAFT_PART_INSTALL}/usr/share/metainfo/com.markopejic.downloader.metainfo.xml
+
+      install -Dm644 resources/icon.svg \
+        ${CRAFT_PART_INSTALL}/usr/share/icons/hicolor/scalable/apps/com.markopejic.downloader.svg
+
+      install -Dm644 resources/icon.png \
+        ${CRAFT_PART_INSTALL}/usr/share/icons/hicolor/512x512/apps/com.markopejic.downloader.png
+
+plugs:
+  ffmpeg-2404:
+    interface: content
+    target: ffmpeg-platform
+    default-provider: ffmpeg-2404
+
+apps:
+  marko-pejic-media-downloader:
+    command: bin/media-downloader
+    common-id: com.markopejic.downloader
+    extensions: [kde-neon-6]
+    plugs: [home]
+    environment:
+      LD_LIBRARY_PATH: $SNAP/ffmpeg-platform/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR:$LD_LIBRARY_PATH
+      PATH: $SNAP/ffmpeg-platform/usr/bin:$PATH
