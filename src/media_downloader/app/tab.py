@@ -73,7 +73,7 @@ class Tab(QWidget):
         self.ui.dataPullButton.clicked.connect(self.start_update_info)
         self.ui.downloadButton.clicked.connect(self.start_download)
         self.ui.setDownloadFolderButton.clicked.connect(self.directory_picker.open)
-        self.ui.formatComboBox.currentTextChanged.connect(lambda: self.show_new_qualities())
+        self.ui.formatComboBox.currentTextChanged.connect(lambda: self.show_new_qualities(only_format_change=True))
         self.ui.urlEntry.textChanged.connect(self.on_url_change)
         self.ui.qualityComboBox.currentTextChanged.connect(self.update_last_used_quality)
         self.ui.subtitlesComboBox.currentTextChanged.connect(self.update_last_used_subtitle_lang)
@@ -327,10 +327,10 @@ class Tab(QWidget):
         )
 
 
-    def show_new_qualities(self, defaults=False):       
+    def show_new_qualities(self, defaults=False, only_format_change=False):       
         _format = self.ui.formatComboBox.currentText()
 
-        if defaults:
+        if defaults or (only_format_change and self.preferred_quality_selected):
             qualities = Config.DEFAULT_QUALITIES[self.ui.formatComboBox.currentText()]
             self.preferred_quality_selected = True
             self.ui.qualityLabel.setText(Config.QUALITY_LABEL_TEXT["preferred"])
