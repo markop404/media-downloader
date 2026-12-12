@@ -169,7 +169,7 @@ class Ui_AboutDialog(object):
         self.appNameLabel.setText(QCoreApplication.translate("AboutDialog", u"Media Downloader", None))
         self.descriptionLabel.setText(QCoreApplication.translate("AboutDialog", u"Download video/audio from the web", None))
         self.versionLabel.setText(QCoreApplication.translate("AboutDialog", u"Unspecified version", None))
-        self.creditsLabel.setText(QCoreApplication.translate("AboutDialog", u"This app is the result of countless hours of development by <a href=\"https://markopejic.com\">Marko Peji\u0107</a>. If you find this app useful, please consider <a href=\"https://downloader.markopejic.com/donate\">donating</a>.", None))
+        self.creditsLabel.setText(QCoreApplication.translate("AboutDialog", u"Media Downloader is the result of countless hours of development by <a href=\"https://markopejic.com\">Marko Peji\u0107</a>. If you find it useful, please consider <a href=\"https://downloader.markopejic.com/donate\">making a donation</a>.", None))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.aboutTab), QCoreApplication.translate("AboutDialog", u"About", None))
         self.donateButton.setText(QCoreApplication.translate("AboutDialog", u"Donate", None))
         self.supportedWebsitesButton.setText(QCoreApplication.translate("AboutDialog", u"Supported Websites", None))

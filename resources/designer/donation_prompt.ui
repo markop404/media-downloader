@@ -3,7 +3,7 @@
  <class>DonationPrompt</class>
  <widget class="QDialog" name="DonationPrompt">
   <property name="windowTitle">
-   <string>Consider donating</string>
+   <string>Consider making a donation</string>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <property name="sizeConstraint">
@@ -30,7 +30,7 @@
       </font>
      </property>
      <property name="text">
-      <string>Consider donating</string>
+      <string>Consider making a donation</string>
      </property>
     </widget>
    </item>
@@ -53,7 +53,7 @@
    <item>
     <widget class="QLabel" name="label_2">
      <property name="text">
-      <string>This app is the result of countless hours of development by &lt;a href=&quot;https://markopejic.com&quot;&gt;Marko Pejić&lt;/a&gt;. If you find this app useful, please consider &lt;a href=&quot;https://downloader.markopejic.com/donate&quot;&gt;donating&lt;/a&gt;.</string>
+      <string>Media Downloader is the result of countless hours of development by &lt;a href=&quot;https://markopejic.com&quot;&gt;Marko Pejić&lt;/a&gt;. If you find it useful, please consider making a donation.</string>
      </property>
      <property name="wordWrap">
       <bool>true</bool>

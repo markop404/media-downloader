@@ -80,9 +80,9 @@ class Ui_DonationPrompt(object):
     # setupUi
 
     def retranslateUi(self, DonationPrompt):
-        DonationPrompt.setWindowTitle(QCoreApplication.translate("DonationPrompt", u"Consider donating", None))
-        self.label.setText(QCoreApplication.translate("DonationPrompt", u"Consider donating", None))
-        self.label_2.setText(QCoreApplication.translate("DonationPrompt", u"This app is the result of countless hours of development by <a href=\"https://markopejic.com\">Marko Peji\u0107</a>. If you find this app useful, please consider <a href=\"https://downloader.markopejic.com/donate\">donating</a>.", None))
+        DonationPrompt.setWindowTitle(QCoreApplication.translate("DonationPrompt", u"Consider making a donation", None))
+        self.label.setText(QCoreApplication.translate("DonationPrompt", u"Consider making a donation", None))
+        self.label_2.setText(QCoreApplication.translate("DonationPrompt", u"Media Downloader is the result of countless hours of development by <a href=\"https://markopejic.com\">Marko Peji\u0107</a>. If you find it useful, please consider making a donation.", None))
         self.donatePushButton.setText(QCoreApplication.translate("DonationPrompt", u"Donate", None))
         self.dismissPushButton.setText(QCoreApplication.translate("DonationPrompt", u"No Thanks", None))
     # retranslateUi
