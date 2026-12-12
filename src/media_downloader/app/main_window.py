@@ -112,8 +112,9 @@ class MainWindow(QMainWindow):
             crop_thumbnails = current_tab.ui.cropThumbnailsCheckBox.isChecked()
             _format = current_tab.ui.formatComboBox.currentText()
 
-            quality = current_tab.ui.qualityComboBox.currentData()
-            if quality not in Config.DEFAULT_QUALITIES[_format]:
+            if current_tab.preferred_quality_selected:
+                quality = current_tab.ui.qualityComboBox.currentData()
+            else:
                 quality = None
         else:
             download_dir = self.settings.value("download_dir")
@@ -123,7 +124,7 @@ class MainWindow(QMainWindow):
             _format = self.settings.value("format", "Video")
             quality = None
             
-        if not quality:
+        if quality is None:
             match _format:
                 case "Video":
                     quality = self.settings.value("video_quality", 1440, type=int)
