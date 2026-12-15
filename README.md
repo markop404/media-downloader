@@ -56,15 +56,7 @@ snap install marko-pejic-media-downloader
 
 ### Windows
 
-<p>
-  <a href="https://apps.microsoft.com/store/detail/9PGDP7TDQVX7">
-    <img src="/resources/readme/microsoft-badge.svg" width="210">
-  </a>
-</p>
-
-```bash
-winget install --id 9PGDP7TDQVX7 --source msstore
-```
+Media Downloader has been taken off the Microsoft Store on 2026-12-15 because Microsoft received a "Content Infringement Complaint". I am working on resolving the issue, however Media Downloader might end up ceasing to exist on Windows because I'm neither rich enough nor do I have the time to deal with the legal system.
 
 ### macOS
 
