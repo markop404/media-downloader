@@ -10,6 +10,7 @@ from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from .main_window import MainWindow
 from ..yt_dlp_update_service import YtDlpUpdateService
 
+
 class Application(QApplication):
     APP_ID = "com.markopejic.downloader"
 
@@ -41,10 +42,6 @@ class Application(QApplication):
         self.updater.start_update()
 
         match platform.system():
-            case "Windows":
-                self.setStyle("Fusion")
-            case "Darwin":
-                self.setStyle("Fusion")
             case "Linux":
                 if os.environ.get("XDG_CURRENT_DESKTOP", "") == "GNOME":
                     match QGuiApplication.styleHints().colorScheme():
@@ -54,6 +51,10 @@ class Application(QApplication):
                         case Qt.ColorScheme.Light:
                             QIcon.setThemeName("breeze")
                             self.setStyle("Adwaita")
+            case "Windows":
+                self.setStyle("Fusion")
+            case "Darwin":
+                self.setStyle("Fusion")
 
         self.main_window = MainWindow()
         self.main_window.show()

@@ -4,6 +4,7 @@ from PySide6.QtGui import QDesktopServices
 from ..ui import Ui_AboutDialog
 from .. import VERSION
 
+
 class AboutDialog(QDialog):
     def __init__(self, parent):
         super().__init__(parent)

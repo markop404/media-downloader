@@ -10,6 +10,7 @@ from .tab import Tab
 from .about_dialog import AboutDialog
 from .donation_prompt import DonationPrompt
 
+
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()

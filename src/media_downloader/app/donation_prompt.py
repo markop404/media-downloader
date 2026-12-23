@@ -4,6 +4,7 @@ from PySide6.QtCore import QTimer
 
 from ..ui import Ui_DonationPrompt
 
+
 class DonationPrompt(QDialog):
     def __init__(self, parent):
         super().__init__(parent)

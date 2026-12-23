@@ -67,8 +67,10 @@ class YtDlpUpdateService:
         self.download_path = self.bin_path + ".update"
         self.version = str(self.BUNDLED_VERSION)
 
+
     def start_update(self):
         threading.Thread(target=self.update).start()
+    
     
     def update(self):
         with self.LOCK:

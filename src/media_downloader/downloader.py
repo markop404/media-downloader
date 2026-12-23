@@ -27,6 +27,7 @@ class Downloader:
         )
         self.import_lock = import_lock
 
+
     def download(
         self,
         urls=None,
@@ -128,6 +129,7 @@ class Downloader:
             else:
                break
 
+
     def extract_urls(self, urls):
         if self.cache.available(urls):
             self.logs.clear()
@@ -170,6 +172,7 @@ class Downloader:
         
         self.cache.__init__(urls=urls.copy(), extracted_urls=extracted_urls, failed_urls=self.logs.pending_urls)
         self.metadata.__init__()
+
 
     def fetch_metadata(self, urls):
         YoutubeDL, DownloadError = self.get_yt_dlp()
@@ -255,6 +258,7 @@ class Downloader:
         subtitles = dict(sorted(all_subtitles.items(), key=lambda i: i[1]))
         self.metadata.__init__(resolutions=resolutions, bitrates=bitrates, subtitles=subtitles)
 
+
     class Logs:
         def __init__(self, pending_urls=set()):
             self.pending_urls = pending_urls
@@ -265,6 +269,7 @@ class Downloader:
 
         def clear(self):
             self.__init__()
+
 
     class Metadata:
         def __init__(self, resolutions={}, bitrates={}, subtitles={}):
@@ -278,6 +283,7 @@ class Downloader:
         def clear(self):
             self.__init__()
 
+
     class Cache:
         def __init__(self, urls=set(), extracted_urls=set(), failed_urls=set()):
             self.urls = urls
@@ -287,6 +293,7 @@ class Downloader:
 
         def available(self, urls):
             return urls and (urls == self.urls or urls == self.extracted_urls)
+
 
     class ProgressFunc:
         def __init__(self, download=None, downloaded=None, extracted=None, fetched=None, conversion=None):
@@ -303,12 +310,14 @@ class Downloader:
                 percentage = None       
             self.download(percentage, processed_url_count, total_url_count)
 
+
     def check_internet(self):
         socket.setdefaulttimeout(2)
         try:
             socket.gethostbyname("www.cloudflare.com")
         except (socket.error, socket.timeout):
             raise self.NoInternet
+
 
     def get_yt_dlp(self):
         if self.import_lock:
@@ -322,6 +331,7 @@ class Downloader:
 
         return YoutubeDL, DownloadError
 
+
     @staticmethod
     def get_value_if_exists(value, _dict, _type=None):
         if value in _dict:
@@ -330,5 +340,6 @@ class Downloader:
                 return value
             elif not _type:
                 return value
+
 
     class NoInternet(BaseException): pass

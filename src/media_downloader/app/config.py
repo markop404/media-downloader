@@ -1,5 +1,6 @@
 from PySide6.QtGui import QIcon
 
+
 class Config:
     APP_NAME = "Media Downloader"
     STATUS_LABEL_TEXT = {

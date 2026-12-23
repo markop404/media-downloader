@@ -1,5 +1,3 @@
-from time import sleep
-
 from PySide6.QtWidgets import QWidget, QApplication
 from PySide6.QtCore import QCoreApplication, QSize, QLocale
 from PySide6.QtGui import QPixmap, QKeySequence, QShortcut
@@ -9,6 +7,7 @@ from .directory_picker import DirectoryPicker
 from ..ui import Ui_Tab
 from .. import utils
 from ..downloader import Downloader
+
 
 class Tab(QWidget):
     def __init__(self, parent, download_dir, _format):
@@ -59,8 +58,8 @@ class Tab(QWidget):
         self.cancel_progress = False
         self.thread_running = False
         self.being_destroyed = False
-        self.changing_plain_text_edit = False
-        self.changing_combobox = False
+        self.user_editing_urls = True
+        self.user_editing_combobox = True
         self.preferred_quality_selected = True
         self.last_used_subtitle_lang = ""
         self.last_used_quality = {
@@ -145,7 +144,7 @@ class Tab(QWidget):
             self.update_status_indicators("cancelling_data_pull")
         else:
             urls = self.prep_thread_start()
-            self.change_plain_text_edit(utils.list_to_plain_text(urls))
+            self.edit_url_entry(utils.list_to_plain_text(urls))
             self.update_status_indicators("pulling_data", (1, len(urls)), 0)
             self.ui.dataPullButton.setText(Config.BUTTON_TEXT["refresh"]["secondary"])
             self.ui.downloadButton.setEnabled(False)
@@ -261,7 +260,7 @@ class Tab(QWidget):
 
             self.run_in_gui_thread(
                 lambda:
-                    self.change_plain_text_edit(
+                    self.edit_url_entry(
                         utils.list_to_plain_text(
                             self.downloader.cache.extracted_urls.union(self.downloader.cache.failed_urls)
                         )
@@ -298,11 +297,11 @@ class Tab(QWidget):
 
     def remove_urls_from_entry(self, urls):
         text = self.ui.urlEntry.toPlainText()
-        self.run_in_gui_thread(lambda: self.change_plain_text_edit(utils.remove_lines(text, urls)))
+        self.run_in_gui_thread(lambda: self.edit_url_entry(utils.remove_lines(text, urls)))
    
 
     def on_url_change(self):
-        if not self.changing_plain_text_edit and not self.thread_running:
+        if self.user_editing_urls and not self.thread_running:
             if self.downloader.cache.available(
                 utils.plain_text_to_set(self.ui.urlEntry.toPlainText())
             ) and self.downloader.metadata.exists():
@@ -344,11 +343,11 @@ class Tab(QWidget):
             self.preferred_quality_selected = False
             self.ui.qualityLabel.setText(Config.QUALITY_LABEL_TEXT["exact"])
         
-        self.changing_combobox = True
+        self.user_editing_combobox = False            
         self.ui.qualityComboBox.clear()
         for data, value in qualities.items():
             self.ui.qualityComboBox.addItem(value, data)
-        self.changing_combobox = False
+        self.user_editing_combobox = True
 
         if (
             (quality := self.last_used_quality[self.preferred_quality_selected][_format]) in qualities
@@ -373,11 +372,11 @@ class Tab(QWidget):
         else:
             subtitles = {}
 
-        self.changing_combobox = True
+        self.user_editing_combobox = False
         self.ui.subtitlesComboBox.clear()
         for data, value in subtitles.items():
             self.ui.subtitlesComboBox.addItem(value, data)
-        self.changing_combobox = False
+        self.user_editing_combobox = True
 
         if not_empty:
             if self.last_used_subtitle_lang in subtitles:
@@ -402,19 +401,19 @@ class Tab(QWidget):
 
 
     def update_last_used_quality(self):
-        if not self.changing_combobox:
+        if self.user_editing_combobox:
             self.last_used_quality[self.preferred_quality_selected][self.ui.formatComboBox.currentText()] = self.ui.qualityComboBox.currentData()
 
 
     def update_last_used_subtitle_lang(self):
-        if not self.changing_combobox:
+        if self.user_editing_combobox:
             self.last_used_subtitle_lang = self.ui.subtitlesComboBox.currentData()
 
 
-    def change_plain_text_edit(self, text=""):
-        self.changing_plain_text_edit = True
+    def edit_url_entry(self, text=""):
+        self.user_editing_urls = False
         self.ui.urlEntry.setPlainText(text)
-        self.changing_plain_text_edit = False
+        self.user_editing_urls = True
 
 
     def cancel_thread(self, situation=None):
