@@ -8,7 +8,7 @@ from PySide6.QtCore import QStandardPaths
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 
 from .main_window import MainWindow
-from ..yt_dlp_update_service import YtDlpUpdateService
+from ..backend import YtDlpUpdateService
 from .config import Config
 
 

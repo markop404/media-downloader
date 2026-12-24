@@ -5,7 +5,7 @@ from PySide6.QtGui import QPixmap, QKeySequence, QShortcut
 from .config import Config
 from .directory_picker import DirectoryPicker
 from ..ui import Ui_Tab
-from ..downloader import Downloader
+from ..backend import Downloader
 
 
 class Tab(QWidget):
