@@ -11,9 +11,6 @@
      <property name="lineWrapMode">
       <enum>QPlainTextEdit::LineWrapMode::NoWrap</enum>
      </property>
-     <property name="placeholderText">
-      <string>Paste URLs here…</string>
-     </property>
     </widget>
    </item>
    <item>

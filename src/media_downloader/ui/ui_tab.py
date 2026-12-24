@@ -214,7 +214,6 @@ class Ui_Tab(object):
 #if QT_CONFIG(tooltip)
         self.urlEntry.setToolTip(QCoreApplication.translate("Tab", u"Paste one URL per line.", None))
 #endif // QT_CONFIG(tooltip)
-        self.urlEntry.setPlaceholderText(QCoreApplication.translate("Tab", u"Paste URLs here\u2026", None))
         self.formatLabel.setText(QCoreApplication.translate("Tab", u"<u>F</u>ormat:", None))
 #if QT_CONFIG(tooltip)
         self.formatComboBox.setToolTip(QCoreApplication.translate("Tab", u"Alt+F", None))
