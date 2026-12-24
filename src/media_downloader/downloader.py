@@ -4,26 +4,26 @@ from re import search
 
 
 class Downloader:
-    DOWNLOAD_ATTEMPTS = 2
+    MAX_RETRIES = 1
 
     def __init__(
         self,
-        download_progress_func=None,
-        url_downloaded_func=None,
-        url_extracted_func=None,
-        url_fetched_func=None,
-        conversion_progress_func=None,
+        download_progress_hook=None,
+        url_downloaded_hook=None,
+        url_extracted_hook=None,
+        url_fetched_hook=None,
+        conversion_progress_hook=None,
         import_lock=None
     ):
         self.logs = self.Logs()
         self.metadata = self.Metadata()
         self.cache = self.Cache()
-        self.progress_func = self.ProgressFunc(
-            download=download_progress_func,
-            downloaded=url_downloaded_func,
-            extracted=url_extracted_func,
-            fetched=url_fetched_func,
-            conversion=conversion_progress_func
+        self.hooks = self.Hooks(
+            download_progress=download_progress_hook,
+            url_downloaded=url_downloaded_hook,
+            url_extracted=url_extracted_hook,
+            url_fetched=url_fetched_hook,
+            conversion_progress=conversion_progress_hook
         )
         self.import_lock = import_lock
 
@@ -32,7 +32,7 @@ class Downloader:
         self,
         urls=None,
         download_dir="",
-        file_type="mp4",
+        media_type="video",
         subtitles=None,
         quality=None,
         embed_subtitles=True,
@@ -42,9 +42,10 @@ class Downloader:
         if self.cache.available(urls) or not urls:
             urls = self.cache.extracted_urls
         YoutubeDL, DownloadError = self.get_yt_dlp()
-        self.logs.__init__(pending_urls=urls.copy())
+        self.logs.__init__(urls.copy())
         pending_urls = urls.copy()
         processed_url_count = 0
+
         params = {
             "quiet": True,
             "noplaylist": True,
@@ -72,13 +73,13 @@ class Downloader:
             "postprocessor_args": {},
             "writethumbnail": True,
         }
-        if self.progress_func.download:
+        if callable(self.hooks.download_progress):
             params["progress_hooks"] = [
-                lambda data: self.progress_func.download_hook(data, processed_url_count, self.logs.total_url_count)
+                lambda data: self.hooks.download_progress(data, processed_url_count, self.logs.total_url_count)
             ]
-        if self.progress_func.conversion:
+        if callable(self.hooks.conversion_progress):
             params["postprocessor_hooks"] = [
-                lambda _: self.progress_func.conversion(processed_url_count, self.logs.total_url_count)
+                lambda _: self.hooks.conversion_progress(processed_url_count, self.logs.total_url_count)
             ]
         if crop_thumbnails:
             params["postprocessor_args"]["thumbnailsconvertor+ffmpeg_o"] = ["-vf", "crop=ih"]
@@ -89,12 +90,12 @@ class Downloader:
                 params["postprocessors"].append(
                     {"key": "FFmpegEmbedSubtitle", "already_have_subtitle": False}
                 )
-        if file_type == "mp4":
+        if media_type == "video":
             params["format"] = "bestvideo*+bestaudio/best"
             params["merge_output_format"] = "mp4"
             if quality:
                 params["format_sort"] = [f"res:{quality}"]
-        elif file_type == "mp3":
+        elif media_type == "audio":
             params["format"] = "bestaudio/best"
             params["final_ext"] = "mp3"
             params["postprocessors"] = [
@@ -108,12 +109,12 @@ class Downloader:
             if quality:
                 params["format_sort"] = [f"abr:{quality}"]
 
-        downloader = YoutubeDL(params)
+        youtube_dl = YoutubeDL(params)
 
-        for attempt in range(self.DOWNLOAD_ATTEMPTS):
+        for attempt in range(self.MAX_RETRIES + 1):
             for url in pending_urls:
                 try:
-                    downloader.download(url)
+                    youtube_dl.download(url)
                 except DownloadError as e:
                     print(e)
                     self.check_internet()
@@ -121,10 +122,10 @@ class Downloader:
                 else:
                     processed_url_count += 1
                     self.logs.pending_urls.discard(url)
-                if self.progress_func.downloaded:
-                    self.progress_func.downloaded(processed_url_count, self.logs.total_url_count, url)
+                if callable(self.hooks.url_downloaded):
+                    self.hooks.url_downloaded(processed_url_count, self.logs.total_url_count, url)
 
-            if self.logs.pending_urls and attempt != (self.DOWNLOAD_ATTEMPTS - 1):
+            if self.logs.pending_urls and attempt != (self.MAX_RETRIES):
                 pending_urls = self.logs.pending_urls.copy()
             else:
                break
@@ -132,24 +133,24 @@ class Downloader:
 
     def extract_urls(self, urls):
         if self.cache.available(urls):
-            self.logs.clear()
+            self.logs.__init__()
             return
         
         YoutubeDL, DownloadError = self.get_yt_dlp()
-        downloader = YoutubeDL({
+        youtube_dl = YoutubeDL({
             "extract_flat": "in_playlist",
             "quiet": True,
             "noplaylist": True
         })
-        self.logs.__init__(pending_urls=urls.copy())
+        self.logs.__init__(urls.copy())
         extracted_urls = set()
         pending_urls = urls.copy()
         processed_url_count = 0
 
-        for attempt in range(self.DOWNLOAD_ATTEMPTS):
+        for attempt in range(self.MAX_RETRIES + 1):
             for url in pending_urls:
                 try:
-                    url_data = downloader.extract_info(url, download=False)
+                    url_data = youtube_dl.extract_info(url, download=False)
                 except DownloadError as e:
                     print(e)
                     self.check_internet()
@@ -162,28 +163,32 @@ class Downloader:
                         extracted_urls.add(url)
                     processed_url_count += 1
                     self.logs.pending_urls.discard(url)
-                if self.progress_func.extracted:
-                    self.progress_func.extracted(processed_url_count, self.logs.total_url_count)
+                if callable(self.hooks.url_extracted):
+                    self.hooks.url_extracted(processed_url_count, self.logs.total_url_count)
 
-            if self.logs.pending_urls and attempt != (self.DOWNLOAD_ATTEMPTS - 1):
+            if self.logs.pending_urls and attempt != (self.MAX_RETRIES):
                 pending_urls = self.logs.pending_urls.copy()
             else:
                 break
         
-        self.cache.__init__(urls=urls.copy(), extracted_urls=extracted_urls, failed_urls=self.logs.pending_urls)
+        self.cache.__init__(
+            urls=urls.copy(),
+            extracted_urls=extracted_urls,
+            failed_urls=self.logs.pending_urls
+        )
         self.metadata.__init__()
 
 
     def fetch_metadata(self, urls):
         YoutubeDL, DownloadError = self.get_yt_dlp()
-        downloader = YoutubeDL({
+        youtube_dl = YoutubeDL({
             "quiet": True,
             "noplaylist": True,
             "writesubtitles": True,
             "allsubtitles": True,
             "extract_flat": "in_playlist"
         })
-        self.logs.__init__(pending_urls=urls.copy())
+        self.logs.__init__(urls.copy())
         pending_urls = urls.copy()
         extracted_urls = set()
         processed_url_count = 0
@@ -191,10 +196,10 @@ class Downloader:
         all_resolutions = set()
         all_subtitles = {}
 
-        for attempt in range(2):
+        for attempt in range(self.MAX_RETRIES + 1):
             for url in pending_urls:
                 try:
-                    url_data = downloader.extract_info(url, download=False)
+                    url_data = youtube_dl.extract_info(url, download=False)
                 except DownloadError as e:
                     print(e)
                     self.check_internet()
@@ -239,15 +244,19 @@ class Downloader:
                     self.logs.pending_urls.discard(url)
                     processed_url_count += 1
 
-                if self.progress_func.fetched:
-                    self.progress_func.fetched(processed_url_count, self.logs.total_url_count)
+                if callable(self.hooks.url_fetched):
+                    self.hooks.url_fetched(processed_url_count, self.logs.total_url_count)
 
-            if self.logs.pending_urls and attempt != (self.DOWNLOAD_ATTEMPTS - 1):
+            if self.logs.pending_urls and attempt != (self.MAX_RETRIES):
                 pending_urls = self.logs.pending_urls.copy()
             else:
                 break
 
-        self.cache.__init__(urls= urls.copy(), extracted_urls=extracted_urls, failed_urls=self.logs.pending_urls)
+        self.cache.__init__(
+            urls= urls.copy(),
+            extracted_urls=extracted_urls,
+            failed_urls=self.logs.pending_urls
+        )
 
         resolutions = {}
         for resolution in sorted(all_resolutions, reverse=True):
@@ -267,9 +276,6 @@ class Downloader:
         def all_failed(self):
             return len(self.pending_urls) == self.total_url_count
 
-        def clear(self):
-            self.__init__()
-
 
     class Metadata:
         def __init__(self, resolutions={}, bitrates={}, subtitles={}):
@@ -279,9 +285,6 @@ class Downloader:
 
         def exists(self):
             return self.resolutions or self.bitrates
-
-        def clear(self):
-            self.__init__()
 
 
     class Cache:
@@ -295,20 +298,28 @@ class Downloader:
             return urls and (urls == self.urls or urls == self.extracted_urls)
 
 
-    class ProgressFunc:
-        def __init__(self, download=None, downloaded=None, extracted=None, fetched=None, conversion=None):
-            self.download = download
-            self.downloaded = downloaded
-            self.extracted = extracted
-            self.fetched = fetched
-            self.conversion = conversion
+    class Hooks:
+        def __init__(
+            self,
+            download_progress=None,
+            url_downloaded=None,
+            url_extracted=None,
+            url_fetched=None,
+            conversion_progress=None
+        ):
+            self._download_progress = download_progress,
+            self.url_downloaded = url_downloaded,
+            self.url_extracted = url_extracted,
+            self.url_fetched = url_fetched,
+            self.conversion_progress = conversion_progress
 
-        def download_hook(self, progress_data, processed_url_count, total_url_count):
-            if percentage := Downloader.get_value_if_exists("_percent", progress_data, float):
+        def download_progress(self, progress_data, processed_url_count, total_url_count):
+            if percentage := self.get_value_if_exists("_percent", progress_data, float):
                 percentage = int(percentage)
             else:
-                percentage = None       
-            self.download(percentage, processed_url_count, total_url_count)
+                percentage = None
+            
+            self._download_progress(percentage, processed_url_count, total_url_count)
 
 
     def check_internet(self):
@@ -320,25 +331,25 @@ class Downloader:
 
 
     def get_yt_dlp(self):
-        if self.import_lock:
+        if self.import_lock is not None:
             self.import_lock.acquire()
 
         from yt_dlp import YoutubeDL
         from yt_dlp.utils import DownloadError
         
-        if self.import_lock:
+        if self.import_lock is not None:
             self.import_lock.release()
 
         return YoutubeDL, DownloadError
 
 
     @staticmethod
-    def get_value_if_exists(value, _dict, _type=None):
-        if value in _dict:
-            value = _dict[value]
-            if _type and isinstance(value, _type):
+    def get_value_if_exists(key, _dict, _type=None):
+        if key in _dict:
+            value = _dict[key]
+            if _type is None:
                 return value
-            elif not _type:
+            elif isinstance(value, _type):
                 return value
 
 

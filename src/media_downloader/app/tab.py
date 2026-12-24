@@ -1,11 +1,10 @@
 from PySide6.QtWidgets import QWidget, QApplication
-from PySide6.QtCore import QCoreApplication, QSize, QLocale
+from PySide6.QtCore import QSize, QLocale, QTimer
 from PySide6.QtGui import QPixmap, QKeySequence, QShortcut
 
 from .config import Config
 from .directory_picker import DirectoryPicker
 from ..ui import Ui_Tab
-from .. import utils
 from ..downloader import Downloader
 
 
@@ -19,22 +18,27 @@ class Tab(QWidget):
             on_select=self.update_download_directory_indicators,
             path=download_dir
         )
-        self.event_invoker = utils.Invoker()
         self.connect_signals_and_slots()
         self.downloader = Downloader(
-            download_progress_func=self.download_progress,
-            url_downloaded_func=self.url_download_progress,
-            url_extracted_func=lambda
+            download_progress_hook=self.download_progress_hook,
+            url_downloaded_hook=self.url_downloaded_hook,
+            url_extracted_hook=lambda
                 processed_url_count,
-                total_url_count,
-                situation="extracting_urls":
-                    self.url_extraction_progress(situation, processed_url_count, total_url_count),
-            url_fetched_func=lambda
+                total_url_count:
+                    self.url_extracted_hook(
+                        Config.Status.EXTRACTING_URLS,
+                        processed_url_count,
+                        total_url_count
+                    ),
+            url_fetched_hook=lambda
                 processed_url_count,
-                total_url_count,
-                situation="pulling_data":
-                    self.url_extraction_progress(situation, processed_url_count, total_url_count),
-            conversion_progress_func=self.postprocess_progress,
+                total_url_count:
+                    self.url_extracted_hook(
+                        Config.Status.PULLING_DATA,
+                        processed_url_count,
+                        total_url_count
+                    ),
+            conversion_progress_hook=self.conversion_progress_hook,
             import_lock=QApplication.instance().updater.LOCK
         )
 
@@ -43,82 +47,78 @@ class Tab(QWidget):
         self.ui = Ui_Tab()
         self.ui.setupUi(self)
 
-        QShortcut(QKeySequence("Alt+f"), self).activated.connect(lambda: self.show_combobox_popup(self.ui.formatComboBox))
-        QShortcut(QKeySequence("Alt+q"), self).activated.connect(lambda: self.show_combobox_popup(self.ui.qualityComboBox))
-        QShortcut(QKeySequence("Alt+s"), self).activated.connect(lambda: self.show_combobox_popup(self.ui.subtitlesComboBox))
+        QShortcut(QKeySequence("Alt+f"), self).activated.connect(
+            lambda: self.show_combobox_popup(self.ui.formatComboBox)
+        )
+        QShortcut(QKeySequence("Alt+q"), self).activated.connect(
+            lambda: self.show_combobox_popup(self.ui.qualityComboBox)
+        )
+        QShortcut(QKeySequence("Alt+s"), self).activated.connect(
+            lambda: self.show_combobox_popup(self.ui.subtitlesComboBox)
+        )
         
-        self.ui.qualityComboBox.clear()
         for data, value in Config.DEFAULT_QUALITIES[_format].items():
             self.ui.qualityComboBox.addItem(value, data)
+        for data, value in Config.FORMATS.items():
+            self.ui.formatComboBox.addItem(value, data)
 
 
     def setup_vars(self, parent):
         self.parent = parent
         self.thread_future = None
         self.cancel_progress = False
-        self.thread_running = False
-        self.being_destroyed = False
-        self.user_editing_urls = True
-        self.user_editing_combobox = True
         self.preferred_quality_selected = True
         self.last_used_subtitle_lang = ""
         self.last_used_quality = {
-            True: {"Audio": None, "Video": None},
-            False: {"Audio": None, "Video": None}
+            True: {"audio": None, "video": None},
+            False: {"audio": None, "video": None}
         }
     
 
     def connect_signals_and_slots(self):
-        self.ui.dataPullButton.clicked.connect(self.start_update_info)
+        self.ui.dataPullButton.clicked.connect(self.start_data_pull)
         self.ui.downloadButton.clicked.connect(self.start_download)
         self.ui.setDownloadFolderButton.clicked.connect(self.directory_picker.open)
-        self.ui.formatComboBox.currentTextChanged.connect(lambda: self.show_new_qualities(only_format_change=True))
+        self.ui.formatComboBox.activated.connect(
+            lambda: self.show_new_qualities(only_format_change=True)
+        )
         self.ui.urlEntry.textChanged.connect(self.on_url_change)
-        self.ui.qualityComboBox.currentTextChanged.connect(self.update_last_used_quality)
-        self.ui.subtitlesComboBox.currentTextChanged.connect(self.update_last_used_subtitle_lang)
+        self.ui.qualityComboBox.activated.connect(self.update_last_used_quality)
+        self.ui.subtitlesComboBox.activated.connect(self.update_last_used_subtitle_lang)
 
 
-    def update_status_indicators(self, situation=None, progress=None, percentage=None):
+    def update_status_indicators(self, status=None, progress=(), percentage=None):
         tab_index = self.parent.ui.tabWidget.indexOf(self)
-        if situation:
-            if progress and len(progress) == 2:
+        if status is None:
+            self.ui.statusLabel.setText("")
+            self.ui.progressBar.setValue(0)
+            self.parent.update_tab(tab_index)
+            self.ui.statusIconLabel.setPixmap(QPixmap())
+        else:
+            if len(progress) == 2:
                 progress_text = f" {progress[0]}/{progress[1]}"
             else:
                 progress_text = ""
 
-            self.ui.statusLabel.setText(f"{Config.STATUS_LABEL_TEXT[situation]}{progress_text}")
+            self.ui.statusLabel.setText(f"{Config.STATUS_LABEL_TEXT[status]}{progress_text}")
             if percentage is not None:
                 self.ui.progressBar.setValue(percentage)
-            self.parent.update_tab(tab_index, situation, progress)
-            self.ui.statusIconLabel.setPixmap(Config.STATUS_LABEL_ICONS[situation].pixmap(QSize(28, 28)))
-        else:
-            self.ui.statusLabel.setText(str())
-            self.ui.progressBar.setValue(0)
-            self.parent.update_tab(tab_index)
-            self.ui.statusIconLabel.setPixmap(QPixmap())
+            self.parent.update_tab(tab_index, status, progress)
+            self.ui.statusIconLabel.setPixmap(Config.STATUS_LABEL_ICONS[status].pixmap(QSize(28, 28)))
 
 
     def update_download_directory_indicators(self, path, anchor):
         self.ui.downloadFolderIndicatorLabel.setText(anchor)
-        self.ui.downloadFolderIndicatorLabel.setToolTip(path)
-
-
-    def prep_thread_start(self):
-        self.thread_running = True
-        urls = utils.plain_text_to_set(self.ui.urlEntry.toPlainText())
-        self.ui.urlEntry.setReadOnly(True)
-
-        return urls
+        self.ui.downloadFolderIndicatorLabel.setToolTip(path)        
     
 
-    def prep_thread_exit(self, situation=None, percentage=0):
-        if not self.being_destroyed:
-            self.thread_running = False
-            self.cancel_progress = False
-            self.run_in_gui_thread(lambda: self.restore_widgets_to_normal(situation, percentage))
+    def prep_thread_exit(self, status=None, percentage=0):
+        self.run_in_gui_thread(lambda: self.restore_widgets_to_normal(status, percentage))
+        self.cancel_progress = False
+        self.thread_future = None
     
 
-    def restore_widgets_to_normal(self, situation, percentage):
+    def restore_widgets_to_normal(self, status, percentage):
         self.ui.urlEntry.setReadOnly(False)
         self.ui.formatComboBox.setEnabled(True)
         self.ui.qualityComboBox.setEnabled(True)
@@ -129,52 +129,65 @@ class Tab(QWidget):
         self.ui.includeIdInFilenameCheckBox.setEnabled(True)
         self.ui.dataPullButton.setEnabled(True)
         self.ui.downloadButton.setEnabled(True)
-        self.ui.dataPullButton.setText(Config.BUTTON_TEXT["refresh"]["default"])
-        self.ui.downloadButton.setText(Config.BUTTON_TEXT["download"]["default"])
-        self.update_status_indicators(situation, percentage=percentage)
+        self.ui.dataPullButton.setText(
+            Config.BUTTON_TEXT[Config.Status.PULLING_DATA][Config.Status.IDLE]
+        )
+        self.ui.downloadButton.setText(
+            Config.BUTTON_TEXT[Config.Status.DOWNLOADING][Config.Status.IDLE]
+        )
+        self.update_status_indicators(status, percentage=percentage)
     
     
-    def start_update_info(self):
-        if not self.ui.urlEntry.toPlainText():
+    def start_data_pull(self):
+        if not (urls := self.ui.urlEntry.urls()):
             return
 
-        if self.thread_alive():
-            self.cancel_thread("data_pull_cancelled")
-            self.ui.dataPullButton.setEnabled(False)
-            self.update_status_indicators("cancelling_data_pull")
-        else:
-            urls = self.prep_thread_start()
-            self.edit_url_entry(utils.list_to_plain_text(urls))
-            self.update_status_indicators("pulling_data", (1, len(urls)), 0)
-            self.ui.dataPullButton.setText(Config.BUTTON_TEXT["refresh"]["secondary"])
+        if self.thread_future is None:
+            self.ui.urlEntry.setReadOnly(True)
+            self.ui.urlEntry.new_urls(urls)
+            self.update_status_indicators(Config.Status.PULLING_DATA, (1, len(urls)), 0)
+            self.ui.dataPullButton.setText(
+                Config.BUTTON_TEXT[Config.Status.PULLING_DATA][Config.Status.RUNNING]
+            )
             self.ui.downloadButton.setEnabled(False)
             self.ui.qualityComboBox.setEnabled(False)
             self.ui.subtitlesComboBox.setEnabled(False)
-            self.thread_future = self.parent.executor.submit(self.update_info, urls)
+            self.thread_future = self.parent.executor.submit(self.pull_data, urls)
+        else:
+            self.stop_thread(Config.Status.DATA_PULL_CANCELLED)
+            self.ui.dataPullButton.setEnabled(False)
+            self.update_status_indicators(Config.Status.CANCELLING_DATA_PULL)
 
 
     def start_download(self):
-        if not self.ui.urlEntry.toPlainText():
+        if not (urls := self.ui.urlEntry.urls()):
             return
 
-        if self.thread_alive():
-            self.cancel_thread("download_cancelled")
-            self.ui.downloadButton.setEnabled(False)
-            self.update_status_indicators(situation="cancelling_download")
-        else:
-            urls = self.prep_thread_start()
+        if self.thread_future is None:
+            self.ui.urlEntry.setReadOnly(True)
             if self.downloader.cache.available(urls):
-                self.update_status_indicators("downloading", (1, self.downloader.cache.extracted_url_count), 0)
+                self.update_status_indicators(
+                    Config.Status.DOWNLOADING,
+                    (1, self.downloader.cache.extracted_url_count),
+                    percentage=0
+                )
             else:
-                self.update_status_indicators("extracting_urls", (1, len(urls)), 0)
-            self.ui.downloadButton.setText(Config.BUTTON_TEXT["download"]["secondary"])
+                self.update_status_indicators(Config.Status.EXTRACTING_URLS, (1, len(urls)), 0)
+            self.ui.downloadButton.setText(
+                Config.BUTTON_TEXT[Config.Status.DOWNLOADING][Config.Status.RUNNING]
+            )
             self.ui.dataPullButton.setEnabled(False)
             self.thread_future = self.parent.executor.submit(self.download, urls)
+        else:
+            self.stop_thread(Config.Status.DOWNLOAD_CANCELLED)
+            self.ui.downloadButton.setEnabled(False)
+            self.update_status_indicators(status=Config.Status.CANCELLING_DOWNLOAD)
 
 
-    def url_extraction_progress(self, situation, processed_url_count, total_url_count):
+    def url_extracted_hook(self, status, processed_url_count, total_url_count):
         if self.cancel_progress:
             raise self.ForceCancel
+            
         if processed_url_count + 1 <= total_url_count:
             processed_url_count += 1
 
@@ -183,18 +196,34 @@ class Tab(QWidget):
         except:
             return
 
-        self.run_in_gui_thread(lambda: self.update_status_indicators(situation, (processed_url_count, total_url_count), percentage))
+        self.run_in_gui_thread(
+            lambda: self.update_status_indicators(
+                status,
+                (processed_url_count, total_url_count),
+                percentage
+            )
+        )
 
 
-    def download_progress(self, percentage, processed_url_count, total_url_count):
+    def download_progress_hook(self, percentage, processed_url_count, total_url_count):
         if self.cancel_progress:
             raise self.ForceCancel
+
         if processed_url_count + 1 <= total_url_count:
-            self.run_in_gui_thread(lambda: self.update_status_indicators("downloading", (processed_url_count + 1, total_url_count), percentage))
+            self.run_in_gui_thread(
+                lambda:
+                    self.update_status_indicators(
+                        Config.Status.DOWNLOADING,
+                        (processed_url_count + 1, total_url_count),
+                        percentage
+                    )
+            )
 
 
-    def url_download_progress(self, processed_url_count, total_url_count, url):
-        if url: self.remove_urls_from_entry([url])
+    def url_downloaded_hook(self, processed_url_count, total_url_count, url):
+        if url:
+            self.run_in_gui_thread(lambda: self.ui.urlEntry.remove_url(url))
+
         if self.cancel_progress:
             raise self.ForceCancel
 
@@ -202,38 +231,53 @@ class Tab(QWidget):
             percentage = 0
         else:
             percentage = None
+
         if processed_url_count + 1 <= total_url_count:
-            self.run_in_gui_thread(lambda: self.update_status_indicators("downloading", (processed_url_count + 1, total_url_count), percentage))
+            self.run_in_gui_thread(
+                lambda:
+                    self.update_status_indicators(
+                        Config.Status.DOWNLOADING,
+                        (processed_url_count + 1, total_url_count),
+                        percentage
+                    )
+            )
     
 
-    def postprocess_progress(self, processed_url_count, total_url_count):
+    def conversion_progress_hook(self, processed_url_count, total_url_count):
         if self.cancel_progress:
             raise self.ForceCancel
-        self.run_in_gui_thread(lambda: self.update_status_indicators("converting", (processed_url_count + 1, total_url_count), 100))
+        self.run_in_gui_thread(
+            lambda:
+                self.update_status_indicators(
+                    Config.Status.CONVERTING,
+                    (processed_url_count + 1, total_url_count),
+                    percentage=100
+                )
+        )
 
 
-    def update_info(self, urls):
+    def pull_data(self, urls):
         try:
             self.downloader.fetch_metadata(urls)
         except self.ForceCancel:
-            self.prep_thread_exit("data_pull_cancelled")
+            self.prep_thread_exit(Config.Status.DATA_PULL_CANCELLED)
             return
         except self.downloader.NoInternet:
-            self.prep_thread_exit("no_internet")
+            self.prep_thread_exit(Config.Status.NO_INTERNET)
             return
         except BaseException as e:
             print(e)
-            self.prep_thread_exit("data_pull_failed")
+            self.prep_thread_exit(Config.Status.DATA_PULL_FAILED)
             return
 
         if self.downloader.logs.all_failed():
-            self.prep_thread_exit("data_pull_failed")
+            self.prep_thread_exit(Config.Status.DATA_PULL_FAILED)
             return
 
         self.run_in_gui_thread(self.show_new_subtitles)
         self.run_in_gui_thread(self.show_new_qualities)
 
-        self.prep_thread_exit("data_pull_finished", percentage=100)
+        self.prep_thread_exit(Config.Status.DATA_PULL_FINISHED, percentage=100)
 
 
     def download(self, urls):
@@ -241,9 +285,15 @@ class Tab(QWidget):
             if not self.downloader.cache.available(urls):
                 self.downloader.extract_urls(urls)
                 if self.downloader.logs.all_failed():
-                    self.prep_thread_exit("download_failed")
+                    self.prep_thread_exit(Config.Status.DOWNLOAD_FAILED)
                     return
-                self.run_in_gui_thread(lambda: self.update_status_indicators("downloading", (1, self.downloader.cache.extracted_url_count), 0))
+                self.run_in_gui_thread(
+                    lambda: self.update_status_indicators(
+                        Config.Status.DOWNLOADING, 
+                        (1, self.downloader.cache.extracted_url_count),
+                        percentage=0
+                    )
+                )
             
             self.run_in_gui_thread(lambda: self.ui.formatComboBox.setEnabled(False))
             self.run_in_gui_thread(lambda: self.ui.qualityComboBox.setEnabled(False))
@@ -260,16 +310,14 @@ class Tab(QWidget):
 
             self.run_in_gui_thread(
                 lambda:
-                    self.edit_url_entry(
-                        utils.list_to_plain_text(
-                            self.downloader.cache.extracted_urls.union(self.downloader.cache.failed_urls)
-                        )
+                    self.ui.urlEntry.new_urls(
+                        self.downloader.cache.extracted_urls.union(self.downloader.cache.failed_urls)
                     )
             )
 
             self.downloader.download(
                 download_dir=self.directory_picker.path,
-                file_type=Config.FORMATS[self.ui.formatComboBox.currentText()],
+                media_type=self.ui.formatComboBox.currentData(),
                 subtitles=subtitles,
                 quality=self.ui.qualityComboBox.currentData(),
                 embed_subtitles=self.ui.embedSubtitlesCheckBox.isChecked(),
@@ -277,37 +325,30 @@ class Tab(QWidget):
                 include_id_in_filename=self.ui.includeIdInFilenameCheckBox.isChecked()
             )
         except self.ForceCancel:
-            self.prep_thread_exit("download_cancelled")
+            self.prep_thread_exit(Config.Status.DOWNLOAD_CANCELLED)
             return
         except self.downloader.NoInternet:
-            self.prep_thread_exit("no_internet")
+            self.prep_thread_exit(Config.Status.NO_INTERNET)
             return
         except BaseException as e:
             print(e)
-            self.prep_thread_exit("download_failed")
+            self.prep_thread_exit(Config.Status.DOWNLOAD_FAILED)
             return
         if self.downloader.logs.all_failed():
-            self.prep_thread_exit("download_failed")
+            self.prep_thread_exit(Config.Status.DOWNLOAD_FAILED)
             return
         if self.downloader.logs.pending_urls or self.downloader.cache.failed_urls:
-            self.prep_thread_exit("download_partially_failed")
+            self.prep_thread_exit(Config.Status.DOWNLOAD_PARTIALLY_FAILED)
 
-        self.prep_thread_exit("download_finished", 100)
-
-
-    def remove_urls_from_entry(self, urls):
-        text = self.ui.urlEntry.toPlainText()
-        self.run_in_gui_thread(lambda: self.edit_url_entry(utils.remove_lines(text, urls)))
+        self.prep_thread_exit(Config.Status.DOWNLOAD_FINISHED, 100)
    
 
     def on_url_change(self):
-        if self.user_editing_urls and not self.thread_running:
-            if self.downloader.cache.available(
-                utils.plain_text_to_set(self.ui.urlEntry.toPlainText())
-            ) and self.downloader.metadata.exists():
+        if not self.ui.urlEntry.isReadOnly() and self.thread_future is None:
+            if self.downloader.cache.available(self.ui.urlEntry.urls()) and self.downloader.metadata.exists():
                 self.show_new_subtitles()
                 self.show_new_qualities()
-                self.update_status_indicators("data_pull_finished", percentage=100)
+                self.update_status_indicators(Config.Status.DATA_PULL_FINISHED, percentage=100)
             else:
                 self.show_new_qualities(defaults=True)
                 self.show_new_subtitles(defaults=True)
@@ -315,39 +356,30 @@ class Tab(QWidget):
 
 
     def show_combobox_popup(self, combobox):
-        if not self.thread_running:
+        if combobox.isEnabled():
             combobox.showPopup()
 
 
-    def run_in_gui_thread(self, fn):
-        QCoreApplication.postEvent(
-            self.event_invoker,
-            utils.InvokeEvent(fn)
-        )
-
-
     def show_new_qualities(self, defaults=False, only_format_change=False):       
-        _format = self.ui.formatComboBox.currentText()
+        _format = self.ui.formatComboBox.currentData()
 
         if defaults or (only_format_change and self.preferred_quality_selected):
-            qualities = Config.DEFAULT_QUALITIES[self.ui.formatComboBox.currentText()]
+            qualities = Config.DEFAULT_QUALITIES[_format]
             self.preferred_quality_selected = True
-            self.ui.qualityLabel.setText(Config.QUALITY_LABEL_TEXT["preferred"])
+            self.ui.qualityLabel.setText(Config.QUALITY_LABEL_TEXT[Config.Status.PREFERRED_QUALITY_SELECTED])
         else:
-            match Config.FORMATS[_format]:
-                case "mp3":
+            match _format:
+                case "audio":
                     qualities = self.downloader.metadata.bitrates
-                case "mp4":
+                case "video":
                     qualities = self.downloader.metadata.resolutions
             qualities = {0: "Best"} | qualities
             self.preferred_quality_selected = False
-            self.ui.qualityLabel.setText(Config.QUALITY_LABEL_TEXT["exact"])
-        
-        self.user_editing_combobox = False            
+            self.ui.qualityLabel.setText(Config.QUALITY_LABEL_TEXT[Config.Status.EXACT_QUALITY_SELECTED])
+
         self.ui.qualityComboBox.clear()
         for data, value in qualities.items():
             self.ui.qualityComboBox.addItem(value, data)
-        self.user_editing_combobox = True
 
         if (
             (quality := self.last_used_quality[self.preferred_quality_selected][_format]) in qualities
@@ -372,11 +404,9 @@ class Tab(QWidget):
         else:
             subtitles = {}
 
-        self.user_editing_combobox = False
         self.ui.subtitlesComboBox.clear()
         for data, value in subtitles.items():
             self.ui.subtitlesComboBox.addItem(value, data)
-        self.user_editing_combobox = True
 
         if not_empty:
             if self.last_used_subtitle_lang in subtitles:
@@ -401,37 +431,33 @@ class Tab(QWidget):
 
 
     def update_last_used_quality(self):
-        if self.user_editing_combobox:
-            self.last_used_quality[self.preferred_quality_selected][self.ui.formatComboBox.currentText()] = self.ui.qualityComboBox.currentData()
+        self.last_used_quality[
+            self.preferred_quality_selected
+        ][
+            self.ui.formatComboBox.currentData()
+        ] = self.ui.qualityComboBox.currentData()
 
 
     def update_last_used_subtitle_lang(self):
-        if self.user_editing_combobox:
-            self.last_used_subtitle_lang = self.ui.subtitlesComboBox.currentData()
+        self.last_used_subtitle_lang = self.ui.subtitlesComboBox.currentData()
 
 
-    def edit_url_entry(self, text=""):
-        self.user_editing_urls = False
-        self.ui.urlEntry.setPlainText(text)
-        self.user_editing_urls = True
-
-
-    def cancel_thread(self, situation=None):
-        if self.thread_future:
-            if self.thread_future.cancel() and situation:
-                self.prep_thread_exit(situation)
+    def stop_thread(self, status=None):
+        if self.thread_future is not None:
+            if self.thread_future.cancel():
+                if status is not None:
+                    self.prep_thread_exit(status)
             else:
                 self.cancel_progress = True
 
 
-    def thread_alive(self):
-        return self.thread_running or (self.thread_future and self.thread_future.running())
-
-
     def destroy(self):
-        self.being_destroyed = True
-        self.cancel_thread()
+        self.stop_thread()
         self.deleteLater()
+
+
+    def run_in_gui_thread(self, fn):
+        QTimer.singleShot(0, self, fn)
 
 
     class ForceCancel(BaseException): pass

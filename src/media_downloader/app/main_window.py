@@ -38,7 +38,7 @@ class MainWindow(QMainWindow):
         self.settings.setValue("embed_subtitles", current_tab.ui.embedSubtitlesCheckBox.isChecked())
         self.settings.setValue("crop_thumbnails", current_tab.ui.cropThumbnailsCheckBox.isChecked())
 
-        _format = current_tab.ui.formatComboBox.currentText()
+        _format = current_tab.ui.formatComboBox.currentData()
         self.settings.setValue("format", _format)
 
         if subtitle_lang := current_tab.ui.subtitlesComboBox.currentData():
@@ -46,9 +46,9 @@ class MainWindow(QMainWindow):
             
         if current_tab.preferred_quality_selected:
             match _format:
-                case "Video":
+                case "video":
                     self.settings.setValue("video_quality", current_tab.ui.qualityComboBox.currentData())
-                case "Audio":
+                case "audio":
                     self.settings.setValue("audio_quality", current_tab.ui.qualityComboBox.currentData())
 
         current_date = QDate.currentDate()
@@ -111,7 +111,7 @@ class MainWindow(QMainWindow):
             include_id_in_filename = current_tab.ui.includeIdInFilenameCheckBox.isChecked()
             embed_subtitles = current_tab.ui.embedSubtitlesCheckBox.isChecked()
             crop_thumbnails = current_tab.ui.cropThumbnailsCheckBox.isChecked()
-            _format = current_tab.ui.formatComboBox.currentText()
+            _format = current_tab.ui.formatComboBox.currentData()
 
             if current_tab.preferred_quality_selected:
                 quality = current_tab.ui.qualityComboBox.currentData()
@@ -122,33 +122,36 @@ class MainWindow(QMainWindow):
             include_id_in_filename = self.settings.value("include_id_in_filename", True, type=bool)
             embed_subtitles = self.settings.value("embed_subtitles", True, type=bool)
             crop_thumbnails = self.settings.value("crop_thumbnails", False, type=bool)
-            _format = self.settings.value("format", "Video")
+            _format = self.settings.value("format", "video").lower()
             quality = None
             
         if quality is None:
             match _format:
-                case "Video":
+                case "video":
                     quality = self.settings.value("video_quality", 1440, type=int)
-                case "Audio":
+                case "audio":
                     quality = self.settings.value("audio_quality", 0, type=int)
 
         new_tab = Tab(self, download_dir, _format)
         new_tab.ui.includeIdInFilenameCheckBox.setChecked(include_id_in_filename)
         new_tab.ui.embedSubtitlesCheckBox.setChecked(embed_subtitles)
         new_tab.ui.cropThumbnailsCheckBox.setChecked(crop_thumbnails)
-        new_tab.ui.formatComboBox.setCurrentText(_format)
+        new_tab.ui.formatComboBox.setCurrentIndex(
+            new_tab.ui.formatComboBox.findData(_format)
+        )
         new_tab.ui.qualityComboBox.setCurrentIndex(
             new_tab.ui.qualityComboBox.findData(quality)
         )
 
         self.ui.tabWidget.setCurrentIndex(
-            self.ui.tabWidget.addTab(new_tab, Config.EMPTY_TAB_TEXT)
+            self.ui.tabWidget.addTab(new_tab, Config.EMPTY_TAB_TITLE)
         )
     
 
     def close_tab(self, index=None):
         if self.ui.tabWidget.count() == 1:
             self.close()
+            return
         if index is None:
             index = self.ui.tabWidget.currentIndex()
         tab_object = self.ui.tabWidget.widget(index)
@@ -157,19 +160,19 @@ class MainWindow(QMainWindow):
         tab_object.destroy()
 
 
-    def update_tab(self, index, situation=None, progress=None):
-        if situation:
+    def update_tab(self, index, status=None, progress=None):
+        if status is None:
+            self.ui.tabWidget.setTabText(index, Config.EMPTY_TAB_TITLE)
+            self.ui.tabWidget.setTabIcon(index, QIcon())
+        else:
             if progress and len(progress) == 2:
                 progress_text = f" {progress[0]}/{progress[1]}"
             else:
                 progress_text = ""
 
-            text = f"{Config.TAB_TEXT[situation]}{progress_text}"
+            text = f"{Config.TAB_TITLES[status]}{progress_text}"
             self.ui.tabWidget.setTabText(index, text)
-            self.ui.tabWidget.setTabIcon(index, Config.STATUS_LABEL_ICONS[situation])
-        else:
-            self.ui.tabWidget.setTabText(index, Config.EMPTY_TAB_TEXT)
-            self.ui.tabWidget.setTabIcon(index, QIcon())
+            self.ui.tabWidget.setTabIcon(index, Config.STATUS_LABEL_ICONS[status])
     
 
     def switch_tab(self, index=None, offset=None):

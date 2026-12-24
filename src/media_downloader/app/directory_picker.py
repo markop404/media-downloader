@@ -39,5 +39,5 @@ class DirectoryPicker:
             
             anchor = f"<a href=\"{path.as_uri()}\">{name}</a>"
 
-            if self.on_select:
+            if callable(self.on_select):
                 self.on_select(self.path, anchor)

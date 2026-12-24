@@ -4,7 +4,7 @@
  <widget class="QWidget" name="Tab">
   <layout class="QVBoxLayout" name="verticalLayout">
    <item>
-    <widget class="QPlainTextEdit" name="urlEntry">
+    <widget class="UrlEntry" name="urlEntry">
      <property name="toolTip">
       <string>Paste one URL per line.</string>
      </property>
@@ -41,7 +41,7 @@
       <enum>QFormLayout::RowWrapPolicy::DontWrapRows</enum>
      </property>
      <property name="labelAlignment">
-      <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
+      <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignVCenter</set>
      </property>
      <property name="formAlignment">
       <set>Qt::AlignmentFlag::AlignHCenter|Qt::AlignmentFlag::AlignTop</set>
@@ -61,16 +61,6 @@
        <property name="toolTip">
         <string>Alt+F</string>
        </property>
-       <item>
-        <property name="text">
-         <string>Video</string>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>Audio</string>
-        </property>
-       </item>
       </widget>
      </item>
      <item row="1" column="0">
@@ -90,9 +80,6 @@
        </property>
        <property name="sizeAdjustPolicy">
         <enum>QComboBox::SizeAdjustPolicy::AdjustToContents</enum>
-       </property>
-       <property name="placeholderText">
-        <string>Best</string>
        </property>
       </widget>
      </item>
@@ -353,6 +340,13 @@
    </item>
   </layout>
  </widget>
+ <customwidgets>
+  <customwidget>
+   <class>UrlEntry</class>
+   <extends>QPlainTextEdit</extends>
+   <header>..app.url_entry</header>
+  </customwidget>
+ </customwidgets>
  <resources/>
  <connections/>
 </ui>

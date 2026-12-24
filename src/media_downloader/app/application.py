@@ -9,29 +9,28 @@ from PySide6.QtNetwork import QLocalServer, QLocalSocket
 
 from .main_window import MainWindow
 from ..yt_dlp_update_service import YtDlpUpdateService
+from .config import Config
 
 
 class Application(QApplication):
-    APP_ID = "com.markopejic.downloader"
-
     def __init__(self):
         super().__init__([])
 
         socket = QLocalSocket()
-        socket.connectToServer(self.APP_ID)
+        socket.connectToServer(Config.APP_ID)
         if socket.waitForConnected(500):
             socket.disconnectFromServer()
             sys.exit(0)
 
         self.server = QLocalServer()
         self.server.newConnection.connect(self.handle_new_connection)
-        self.server.listen(self.APP_ID)
+        self.server.listen(Config.APP_ID)
 
-        self.setOrganizationName("MarkoPejic")
-        self.setOrganizationDomain("markopejic.com")
-        self.setDesktopFileName(self.APP_ID)
-        self.setApplicationName("MediaDownloader")
-        self.setApplicationDisplayName("Media Downloader")
+        self.setOrganizationName(Config.APP_AUTHOR)
+        self.setOrganizationDomain(Config.APP_AUTHOR_DOMAIN)
+        self.setDesktopFileName(Config.APP_ID)
+        self.setApplicationName(Config.APP_NAME)
+        self.setApplicationDisplayName(Config.APP_DISPLAY_NAME)
         self.setWindowIcon(QIcon(":icon.png"))
 
         self.updater = YtDlpUpdateService(

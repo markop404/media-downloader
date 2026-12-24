@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'tabieycyA.ui'
+## Form generated from reading UI file 'tabObZaLr.ui'
 ##
-## Created by: Qt User Interface Compiler version 6.12.0
+## Created by: Qt User Interface Compiler version 6.12.1
 ##
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
@@ -20,13 +20,15 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QFormLayout,
     QPushButton, QSizePolicy, QSpacerItem, QVBoxLayout,
     QWidget)
 
+from ..app.url_entry import UrlEntry
+
 class Ui_Tab(object):
     def setupUi(self, Tab):
         if not Tab.objectName():
             Tab.setObjectName(u"Tab")
         self.verticalLayout = QVBoxLayout(Tab)
         self.verticalLayout.setObjectName(u"verticalLayout")
-        self.urlEntry = QPlainTextEdit(Tab)
+        self.urlEntry = UrlEntry(Tab)
         self.urlEntry.setObjectName(u"urlEntry")
         self.urlEntry.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)
 
@@ -40,7 +42,7 @@ class Ui_Tab(object):
         self.downloadOptionsFormLayout.setObjectName(u"downloadOptionsFormLayout")
         self.downloadOptionsFormLayout.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.FieldsStayAtSizeHint)
         self.downloadOptionsFormLayout.setRowWrapPolicy(QFormLayout.RowWrapPolicy.DontWrapRows)
-        self.downloadOptionsFormLayout.setLabelAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
+        self.downloadOptionsFormLayout.setLabelAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignVCenter)
         self.downloadOptionsFormLayout.setFormAlignment(Qt.AlignmentFlag.AlignHCenter|Qt.AlignmentFlag.AlignTop)
         self.formatLabel = QLabel(Tab)
         self.formatLabel.setObjectName(u"formatLabel")
@@ -48,8 +50,6 @@ class Ui_Tab(object):
         self.downloadOptionsFormLayout.setWidget(0, QFormLayout.ItemRole.LabelRole, self.formatLabel)
 
         self.formatComboBox = QComboBox(Tab)
-        self.formatComboBox.addItem("")
-        self.formatComboBox.addItem("")
         self.formatComboBox.setObjectName(u"formatComboBox")
         self.formatComboBox.setFocusPolicy(Qt.FocusPolicy.NoFocus)
 
@@ -216,9 +216,6 @@ class Ui_Tab(object):
 #endif // QT_CONFIG(tooltip)
         self.urlEntry.setPlaceholderText(QCoreApplication.translate("Tab", u"Paste URLs here\u2026", None))
         self.formatLabel.setText(QCoreApplication.translate("Tab", u"<u>F</u>ormat:", None))
-        self.formatComboBox.setItemText(0, QCoreApplication.translate("Tab", u"Video", None))
-        self.formatComboBox.setItemText(1, QCoreApplication.translate("Tab", u"Audio", None))
-
 #if QT_CONFIG(tooltip)
         self.formatComboBox.setToolTip(QCoreApplication.translate("Tab", u"Alt+F", None))
 #endif // QT_CONFIG(tooltip)
@@ -226,7 +223,6 @@ class Ui_Tab(object):
 #if QT_CONFIG(tooltip)
         self.qualityComboBox.setToolTip(QCoreApplication.translate("Tab", u"Alt+Q", None))
 #endif // QT_CONFIG(tooltip)
-        self.qualityComboBox.setPlaceholderText(QCoreApplication.translate("Tab", u"Best", None))
         self.subtitlesLabel.setText(QCoreApplication.translate("Tab", u"<u>S</u>ubtitles:", None))
 #if QT_CONFIG(tooltip)
         self.subtitlesComboBox.setToolTip(QCoreApplication.translate("Tab", u"Alt+S", None))
