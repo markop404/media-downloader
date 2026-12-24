@@ -20,7 +20,7 @@ class YtDlpUpdateService:
     API_URL = "https://api.github.com/repos/yt-dlp/yt-dlp/releases/latest"
     API_HEADERS = {
         "Accept": "application/vnd.github+json",
-        "X-GitHub-Api-Version": "2022-11-28"
+        "X-GitHub-Api-Version": "2026-03-10"
     }
     TIMEOUT = (3.05, 6)
     BUNDLED_VERSION = version.parse(importlib.metadata.version(MODULE_NAME))
